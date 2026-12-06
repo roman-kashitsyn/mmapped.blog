@@ -185,12 +185,12 @@ For example, the following code defines a new type that displays byte vectors in
 <span class="line"></span>
 <span class="line"><span class="hl-kw">impl</span> <span class="hl-id">std</span>::<span class="hl-id">fmt</span>::<span class="hl-id">Display</span> <span class="hl-kw">for</span> <span class="hl-id">Hex</span> {</span>
 <span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">fmt</span>(&amp;<span class="hl-kw">self</span>, <span class="hl-var">f</span>: &amp;<span class="hl-kw">mut</span> <span class="hl-id">std</span>::<span class="hl-id">fmt</span>::<span class="hl-id">Formatter</span>&lt;'<span class="hl-id">_</span>&gt;) -&gt; <span class="hl-id">std</span>::<span class="hl-id">fmt</span>::<span class="hl-id">Result</span> {</span>
-<span class="line">    <span class="hl-kw">self</span>.0.<span class="hl-id">iter</span>().<span class="hl-id">try_for_each</span>(|<span class="hl-id">b</span>| <span class="hl-id">write</span>!(<span class="hl-id">f</span>, <span class="hl-str">&quot;{:02x}&quot;</span>, <span class="hl-id">b</span>))</span>
+<span class="line">    <span class="hl-kw">self</span>.0.<span class="hl-id">iter</span>().<span class="hl-id">try_for_each</span>(|<span class="hl-var">b</span>| <span class="hl-id">write</span>!(<span class="hl-id">f</span>, <span class="hl-str">&quot;{:02x}&quot;</span>, <span class="hl-id">b</span>))</span>
 <span class="line">  }</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-id">println</span>!(<span class="hl-str">&quot;{}&quot;</span>, <span class="hl-id">Hex</span>((0..32).<span class="hl-id">collect</span>()));</span>
-<span class="line"><em>// =&gt; 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f</em></span>
+<span class="line"><span class="hl-comment"><em>// =&gt; 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f</em></span></span>
 </code></pre></div>
 <p>The new type idiom is efficient: the representation of the <code>Hex</code> type in the machine’s memory is identical to that of <code>Vec&lt;u8&gt;</code>.
 However, despite the identical representation, the compiler does not treat our new type as a strong alias for <code>Vec&lt;u8&gt;</code>.
@@ -227,16 +227,16 @@ I call regular output types <em>bundles</em> because they are self-contained.</p
 <span class="line"><span class="hl-comment">/// The lifetime parameter exists to support zero-copy deserialization</span></span>
 <span class="line"><span class="hl-comment">/// for the `&amp;str` fields at the leaves of the structure.</span></span>
 <span class="line"><span class="hl-comment">/// For a variant with owned types at the leaves, see `OwnedGlobalSpec`.</span></span>
-<span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">struct</span> <a href="https://github.com/bytecodealliance/lucet/blob/51fb1ed414fe44f842db437d94abb6eb439d7c92/lucet-module/src/globals.rs#L8"><code>GlobalSpec</code></a>&lt;'<span class="hl-id">a</span>&gt; {</span>
+<span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">struct</span> <span class="hl-typedef"><a href="https://github.com/bytecodealliance/lucet/blob/51fb1ed414fe44f842db437d94abb6eb439d7c92/lucet-module/src/globals.rs#L8"><code>GlobalSpec</code></a></span>&lt;'<span class="hl-id">a</span>&gt; {</span>
 <span class="line">    <span class="hl-id">global</span>: <span class="hl-id">Global</span>&lt;'<span class="hl-id">a</span>&gt;,</span>
 <span class="line">    <span class="hl-id">export_names</span>: <span class="hl-id">Vec</span>&lt;&amp;'<span class="hl-id">a</span> <span class="hl-id">str</span>&gt;,</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line"><span class="hl-id">…</span></span>
+<span class="line"><span class="hl-comment">// …</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">/// A variant of `GlobalSpec` with owned strings throughout.</span></span>
 <span class="line"><span class="hl-comment">/// This type is useful when directly building up a value to be serialized.</span></span>
-<span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">struct</span> <a href="https://github.com/bytecodealliance/lucet/blob/51fb1ed414fe44f842db437d94abb6eb439d7c92/lucet-module/src/globals.rs#L112"><code>OwnedGlobalSpec</code></a> {</span>
+<span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">struct</span> <span class="hl-typedef"><a href="https://github.com/bytecodealliance/lucet/blob/51fb1ed414fe44f842db437d94abb6eb439d7c92/lucet-module/src/globals.rs#L112"><code>OwnedGlobalSpec</code></a></span> {</span>
 <span class="line">    <span class="hl-id">global</span>: <span class="hl-id">OwnedGlobal</span>,</span>
 <span class="line">    <span class="hl-id">export_names</span>: <span class="hl-id">Vec</span>&lt;<span class="hl-id">String</span>&gt;,</span>
 <span class="line">}</span>
@@ -403,14 +403,14 @@ The <a href="https://crates.io/crates/tokio">tokio</a> package is the most popul
 For example, the tokio runtime allows you to <a href="https://docs.rs/tokio/latest/tokio/fn.spawn.html"><code>spawn</code></a> a concurrent task at any point in your program.
 For this function to work, the programmer has to construct a runtime object in advance.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">innocently_looking_function</span>() {</span>
-<span class="line">  <a href="https://docs.rs/tokio/1.25.0/tokio/fn.spawn.html"><code>tokio::spawn</code></a>(<span class="hl-id">some_async_func</span>());</span>
+<span class="line">  <a href="https://docs.rs/tokio/1.25.0/tokio/fn.spawn.html"><code><span class="hl-id">tokio</span>::<span class="hl-id">spawn</span></code></a>(<span class="hl-id">some_async_func</span>());</span>
 <span class="line">  <span class="hl-comment">// ^</span></span>
 <span class="line">  <span class="hl-comment">// |</span></span>
 <span class="line">  <span class="hl-comment">// <em>This code will panic if we remove this line. Spukhafte Fernwirkung!</em></span></span>
 <span class="line">} <span class="hl-comment">//                                     |</span></span>
 <span class="line">  <span class="hl-comment">//                                     |</span></span>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">main</span>() { <span class="hl-comment">//                           v</span></span>
-<span class="line">  <span class="hl-kw">let</span> <span class="hl-var">_rt</span> = <a href="https://docs.rs/tokio/1.25.0/tokio/runtime/struct.Runtime.html"><code>tokio::runtime::Runtime</code></a>::<span class="hl-id">new</span>().<span class="hl-id">unwrap</span>();</span>
+<span class="line">  <span class="hl-kw">let</span> <span class="hl-var">_rt</span> = <a href="https://docs.rs/tokio/1.25.0/tokio/runtime/struct.Runtime.html"><code><span class="hl-id">tokio</span>::<span class="hl-id">runtime</span>::<span class="hl-id">Runtime</span></code></a>::<span class="hl-id">new</span>().<span class="hl-id">unwrap</span>();</span>
 <span class="line">  <span class="hl-id">innocently_looking_function</span>();</span>
 <span class="line">}</span>
 </code></pre></div>

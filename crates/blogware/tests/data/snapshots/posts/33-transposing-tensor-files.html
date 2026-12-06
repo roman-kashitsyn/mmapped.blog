@@ -42,15 +42,15 @@ where the key is the tensor name, and the value is an object describing the tens
 <figure><label class="margin-toggle" for="mn-safetensors-header-example">⊕</label><input type="checkbox" id="mn-safetensors-header-example" class="margin-toggle"><span class="marginnote">
   An example of the safetensors file header.
   The header is a <span class="smallcaps">json</span> object mapping tensor names to their metadata: shape, element type, and offsets from the beginning of the data section.
-</span><div class="source-container"><pre class="source json"><code><span class="line">{ &quot;fc.weight&quot;: {</span>
-<span class="line">    &quot;dtype&quot;: &quot;F32&quot;,</span>
-<span class="line">    &quot;shape&quot;: [10, 784],</span>
-<span class="line">    &quot;offsets&quot;: [0, 31360]</span>
+</span><div class="source-container"><pre class="source json"><code><span class="line">{ <span class="hl-str">&quot;fc.weight&quot;</span>: {</span>
+<span class="line">    <span class="hl-str">&quot;dtype&quot;</span>: <span class="hl-str">&quot;F32&quot;</span>,</span>
+<span class="line">    <span class="hl-str">&quot;shape&quot;</span>: [10, 784],</span>
+<span class="line">    <span class="hl-str">&quot;offsets&quot;</span>: [0, 31360]</span>
 <span class="line">  },</span>
-<span class="line">  &quot;fc.bias&quot;: {</span>
-<span class="line">    &quot;dtype&quot;: &quot;F32&quot;,</span>
-<span class="line">    &quot;shape&quot;: [10],</span>
-<span class="line">    &quot;offsets&quot;: [31360, 31400]</span>
+<span class="line">  <span class="hl-str">&quot;fc.bias&quot;</span>: {</span>
+<span class="line">    <span class="hl-str">&quot;dtype&quot;</span>: <span class="hl-str">&quot;F32&quot;</span>,</span>
+<span class="line">    <span class="hl-str">&quot;shape&quot;</span>: [10],</span>
+<span class="line">    <span class="hl-str">&quot;offsets&quot;</span>: [31360, 31400]</span>
 <span class="line">  }</span>
 <span class="line">}</span>
 </code></pre></div>

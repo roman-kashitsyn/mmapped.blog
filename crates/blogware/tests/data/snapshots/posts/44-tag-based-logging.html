@@ -69,11 +69,11 @@ Ideally, the logging system should print only the messages I care about.</p>
 <p>The solution is simple: instead of grading events on a linear scale,
 annotate them with arbitrary <em>tags</em> like hashtags on social media.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-id">event</span>!(#<span class="hl-id">db</span>, #<span class="hl-id">perf</span>, <span class="hl-id">duration</span> =&gt; <span class="hl-id">duration</span>, <span class="hl-id">query</span> = <span class="hl-str">&quot;fetch_transaction&quot;</span>);</span>
-<span class="line"><span class="hl-id">⋯</span></span>
+<span class="line"><span class="hl-comment">// ⋯</span></span>
 <span class="line"><span class="hl-id">event</span>!(#<span class="hl-id">user</span>, <span class="hl-id">txid</span> =&gt; <span class="hl-id">txid</span>, ..., <span class="hl-str">&quot;transaction rejected&quot;</span>);</span>
-<span class="line"><span class="hl-id">⋯</span></span>
+<span class="line"><span class="hl-comment">// ⋯</span></span>
 <span class="line"><span class="hl-id">event</span>!(#<span class="hl-id">system</span>, <span class="hl-id">error</span> =&gt; <span class="hl-id">db_error</span>, <span class="hl-str">&quot;database is corrupted&quot;</span>);</span>
-<span class="line"><span class="hl-id">⋯</span></span>
+<span class="line"><span class="hl-comment">// ⋯</span></span>
 <span class="line"><span class="hl-id">event</span>!(#<span class="hl-id">rpc</span>, #<span class="hl-id">perf</span>, <span class="hl-id">duration</span> =&gt; <span class="hl-id">duration</span>, <span class="hl-id">endpoint</span> =&gt; <span class="hl-str">&quot;sendTransaction&quot;</span>);</span>
 </code></pre></div>
 <p>To select the events appropriate for our context, we construct a <em>query</em>,

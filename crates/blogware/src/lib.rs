@@ -7,12 +7,12 @@
 //! - [`build`] writes the whole site to a directory.
 //! - [`serve`] renders it page by page for a browser, while it is written.
 //!
-//! The syntax of the sources lives in `rftex-syntax` and their meaning in
-//! `rftex-doc`; this crate adds HTML, the file system and the terminal.
+//! The syntax of the sources lives in `rftex-syntax`, their meaning in
+//! `rftex-doc` and the highlighting of their listings in `rftex-code`; this
+//! crate adds HTML, the file system and the terminal.
 
 pub mod build;
 pub mod feed;
-mod highlight;
 pub mod html;
 pub mod mathml;
 pub mod pages;

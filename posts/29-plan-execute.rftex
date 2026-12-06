@@ -119,7 +119,7 @@ struct Node {
     transform: Command,
 }
 
-struct BuildGraph(\ldots)
+struct BuildGraph(/* \ldots  */);
 
 type BuildPlan = Vec<Node>;
 
@@ -127,7 +127,7 @@ fn plan(
     g: &BuildGraph,
     cache: &BuildCache,
     targets: &[ArtifactId],
-) -> Result<BuildPlan, BuildError> { \ldots  }
+) -> Result<BuildPlan, BuildError> { /* \ldots  */ }
 \end{code}
 
 The most straightforward execution function would go over the tasks in the plan and execute them sequentially.
@@ -164,14 +164,14 @@ enum Action {
 
 impl ExecutionState {
     /// Returns the first action to take.
-    fn init(&self) -> Action { \ldots  }
+    fn init(&self) -> Action { /* \ldots  */ }
 
     /// Indicates that the task corresponding to the node is in progress.
-    fn started(&mut self, node: NodeId) { \ldots  }
+    fn started(&mut self, node: NodeId) { /* \ldots  */ }
 
     /// Indicates that the task corresponding to the node has been completed.
     /// Returns the next action to take.
-    fn completed(&mut self, node: NodeId) -> Action { \ldots  }
+    fn completed(&mut self, node: NodeId) -> Action { /* \ldots  */ }
 }
 \end{code}
 
@@ -182,7 +182,7 @@ fn run_build(
     cache: &BuildCache,
     sandbox: &Sandbox,
     state: ExecutionState,
-) -> Result<(), BuildError> { \ldots  }
+) -> Result<(), BuildError> { /* \ldots  */ }
 \end{code}
 
 This design splits a hard problem into smaller pieces that are easy to understand.

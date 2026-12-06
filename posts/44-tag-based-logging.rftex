@@ -86,11 +86,11 @@ annotate them with arbitrary \emph{tags} like hashtags on social media.
 
 \begin{code}[rust]
 event!(#db, #perf, duration => duration, query = "fetch_transaction");
-\cdots
+// \cdots
 event!(#user, txid => txid, ..., "transaction rejected");
-\cdots
+// \cdots
 event!(#system, error => db_error, "database is corrupted");
-\cdots
+// \cdots
 event!(#rpc, #perf, duration => duration, endpoint => "sendTransaction");
 \end{code}
 

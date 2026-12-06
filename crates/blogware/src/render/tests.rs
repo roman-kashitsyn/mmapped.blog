@@ -325,8 +325,8 @@ fn code_blocks() {
          </code></pre></div>\n"
     );
     assert_eq!(
-        code(&["python"], vec![s("fn main() {}\n")]),
-        "<div class=\"source-container\"><pre class=\"source python\"><code><span \
+        code(&["pseudo"], vec![s("fn main() {}\n")]),
+        "<div class=\"source-container\"><pre class=\"source pseudo\"><code><span \
          class=\"line\">fn main() {}</span>\n</code></pre></div>\n"
     );
     assert_eq!(

@@ -497,9 +497,9 @@ This solution does not map naturally to array languages, so I implemented it bel
 <span class="line"><span class="hl-kw">long</span> <span class="hl-defun">trapped_water</span>(<span class="hl-kw">int</span> <span class="hl-var">H</span>[], <span class="hl-kw">int</span> <span class="hl-var">N</span>) {</span>
 <span class="line">  <span class="hl-kw">if</span> (<span class="hl-id">N</span> == 0) <span class="hl-kw">return</span> 0;</span>
 <span class="line"></span>
-<span class="line">  <span class="hl-kw">long</span> <span class="hl-id">S</span> = 0;</span>
-<span class="line">  <span class="hl-kw">for</span> (<span class="hl-kw">int</span> <span class="hl-id">L</span> = 0, <span class="hl-id">R</span> = <span class="hl-id">N</span>-1, <span class="hl-id">LowBound</span> = <span class="hl-id">int_min</span>(<span class="hl-id">H</span>[<span class="hl-id">L</span>], <span class="hl-id">H</span>[<span class="hl-id">R</span>]); <span class="hl-id">L</span> &lt; <span class="hl-id">R</span>;) {</span>
-<span class="line">    <span class="hl-kw">int</span> <span class="hl-id">M</span> = <span class="hl-id">int_min</span>(<span class="hl-id">H</span>[<span class="hl-id">L</span>], <span class="hl-id">H</span>[<span class="hl-id">R</span>]);</span>
+<span class="line">  <span class="hl-kw">long</span> <span class="hl-var">S</span> = 0;</span>
+<span class="line">  <span class="hl-kw">for</span> (<span class="hl-kw">int</span> <span class="hl-var">L</span> = 0, <span class="hl-var">R</span> = <span class="hl-id">N</span>-1, <span class="hl-var">LowBound</span> = <span class="hl-id">int_min</span>(<span class="hl-id">H</span>[<span class="hl-id">L</span>], <span class="hl-id">H</span>[<span class="hl-id">R</span>]); <span class="hl-id">L</span> &lt; <span class="hl-id">R</span>;) {</span>
+<span class="line">    <span class="hl-kw">int</span> <span class="hl-var">M</span> = <span class="hl-id">int_min</span>(<span class="hl-id">H</span>[<span class="hl-id">L</span>], <span class="hl-id">H</span>[<span class="hl-id">R</span>]);</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">if</span> (<span class="hl-id">M</span> &lt; <span class="hl-id">LowBound</span>) <span class="hl-id">S</span> += <span class="hl-id">LowBound</span> - <span class="hl-id">M</span>;</span>
 <span class="line">    <span class="hl-kw">else</span> <span class="hl-id">LowBound</span> = <span class="hl-id">M</span>;</span>

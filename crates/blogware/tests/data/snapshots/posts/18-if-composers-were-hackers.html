@@ -104,10 +104,10 @@ He would love the <a href="https://en.wikipedia.org/wiki/APL_(programming_langua
 <figure><label class="margin-toggle" for="mn-scheme">⊕</label><input type="checkbox" id="mn-scheme" class="margin-toggle"><span class="marginnote">
     Symbolic differentiation in Scheme (<a href="https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-16.html#%25_sec_2.3.2">example 2.3.2</a> in <a href="https://en.wikipedia.org/wiki/Structure_and_Interpretation_of_Computer_Programs">SICP</a>).
     It’s just as transparent and easy on the eyes as Mozart’s works.
-  </span><div class="source-container"><pre class="source scheme"><code><span class="line">(define (deriv exp var)</span>
-<span class="line">  (cond ((number? exp) 0)</span>
+  </span><div class="source-container"><pre class="source scheme"><code><span class="line">(<span class="hl-kw">define</span> (deriv exp var)</span>
+<span class="line">  (<span class="hl-kw">cond</span> ((number? exp) 0)</span>
 <span class="line">        ((variable? exp)</span>
-<span class="line">         (if (same-variable? exp var) 1 0))</span>
+<span class="line">         (<span class="hl-kw">if</span> (same-variable? exp var) 1 0))</span>
 <span class="line">        ((sum? exp)</span>
 <span class="line">         (make-sum (deriv (addend exp) var)</span>
 <span class="line">                   (deriv (augend exp) var)))</span>
@@ -117,8 +117,8 @@ He would love the <a href="https://en.wikipedia.org/wiki/APL_(programming_langua
 <span class="line">                         (deriv (multiplicand exp) var))</span>
 <span class="line">           (make-product (deriv (multiplier exp) var)</span>
 <span class="line">                         (multiplicand exp))))</span>
-<span class="line">        (else</span>
-<span class="line">         (error &quot;unknown expression type -- DERIV&quot; exp))))</span>
+<span class="line">        (<span class="hl-kw">else</span></span>
+<span class="line">         (error <span class="hl-str">&quot;unknown expression type -- DERIV&quot;</span> exp))))</span>
 </code></pre></div>
 </figure>
 <h3 id="mozart-scheme-resources"><a href="#mozart-scheme-resources">Resources</a></h3>
@@ -167,21 +167,21 @@ he single-handedly changed the direction of western music and the role of an art
 <figure><label class="margin-toggle" for="mn-haskell-example">⊕</label><input type="checkbox" id="mn-haskell-example" class="margin-toggle"><span class="marginnote">
     An idiomatic implementation of the <a href="https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm">Knuth-Morris-Pratt</a> algorithm in Haskell.
     The code comes from the <a href="https://www.twanvl.nl/blog/haskell/Knuth-Morris-Pratt-in-Haskell">Knuth-Morris-Pratt in Haskell</a> article by Twan van Laarhoven.
-  </span><div class="source-container"><pre class="source haskell"><code><span class="line">data KMP a = KMP { done :: Bool, next :: (a -&gt; KMP a) }</span>
+  </span><div class="source-container"><pre class="source haskell"><code><span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">KMP</span> <span class="hl-id">a</span> = <span class="hl-id">KMP</span> { <span class="hl-id">done</span> :: <span class="hl-id">Bool</span>, <span class="hl-id">next</span> :: (<span class="hl-id">a</span> -&gt; <span class="hl-id">KMP</span> <span class="hl-id">a</span>) }</span>
 <span class="line"></span>
-<span class="line">makeTable :: Eq a =&gt; [a] -&gt; KMP a</span>
-<span class="line">makeTable xs = table</span>
-<span class="line">   where table = makeTable' xs (const table)</span>
+<span class="line"><span class="hl-defun">makeTable</span> :: <span class="hl-id">Eq</span> <span class="hl-id">a</span> =&gt; [<span class="hl-id">a</span>] -&gt; <span class="hl-id">KMP</span> <span class="hl-id">a</span></span>
+<span class="line"><span class="hl-defun">makeTable</span> <span class="hl-id">xs</span> = <span class="hl-id">table</span></span>
+<span class="line">   <span class="hl-kw">where</span> <span class="hl-var">table</span> = <span class="hl-id">makeTable'</span> <span class="hl-id">xs</span> (<span class="hl-id">const</span> <span class="hl-id">table</span>)</span>
 <span class="line"></span>
-<span class="line">makeTable' []     failure = KMP True failure</span>
-<span class="line">makeTable' (x:xs) failure = KMP False test</span>
-<span class="line">   where  test  c = if c == x then success else failure c</span>
-<span class="line">          success = makeTable' xs (next (failure x))</span>
+<span class="line"><span class="hl-defun">makeTable'</span> []     <span class="hl-id">failure</span> = <span class="hl-id">KMP</span> <span class="hl-id">True</span> <span class="hl-id">failure</span></span>
+<span class="line"><span class="hl-defun">makeTable'</span> (<span class="hl-id">x</span>:<span class="hl-id">xs</span>) <span class="hl-id">failure</span> = <span class="hl-id">KMP</span> <span class="hl-id">False</span> <span class="hl-id">test</span></span>
+<span class="line">   <span class="hl-kw">where</span>  <span class="hl-defun">test</span>  <span class="hl-id">c</span> = <span class="hl-kw">if</span> <span class="hl-id">c</span> == <span class="hl-id">x</span> <span class="hl-kw">then</span> <span class="hl-id">success</span> <span class="hl-kw">else</span> <span class="hl-id">failure</span> <span class="hl-id">c</span></span>
+<span class="line">          <span class="hl-var">success</span> = <span class="hl-id">makeTable'</span> <span class="hl-id">xs</span> (<span class="hl-id">next</span> (<span class="hl-id">failure</span> <span class="hl-id">x</span>))</span>
 <span class="line"></span>
-<span class="line">isSublistOf :: Eq a =&gt; [a] -&gt; [a] -&gt; Bool</span>
-<span class="line">isSublistOf as bs = match (makeTable as) bs</span>
-<span class="line">   where  match table []     = done table</span>
-<span class="line">          match table (b:bs) = done table || match (next table b) bs</span>
+<span class="line"><span class="hl-defun">isSublistOf</span> :: <span class="hl-id">Eq</span> <span class="hl-id">a</span> =&gt; [<span class="hl-id">a</span>] -&gt; [<span class="hl-id">a</span>] -&gt; <span class="hl-id">Bool</span></span>
+<span class="line"><span class="hl-defun">isSublistOf</span> <span class="hl-id">as</span> <span class="hl-id">bs</span> = <span class="hl-id">match</span> (<span class="hl-id">makeTable</span> <span class="hl-id">as</span>) <span class="hl-id">bs</span></span>
+<span class="line">   <span class="hl-kw">where</span>  <span class="hl-defun">match</span> <span class="hl-id">table</span> []     = <span class="hl-id">done</span> <span class="hl-id">table</span></span>
+<span class="line">          <span class="hl-defun">match</span> <span class="hl-id">table</span> (<span class="hl-id">b</span>:<span class="hl-id">bs</span>) = <span class="hl-id">done</span> <span class="hl-id">table</span> || <span class="hl-id">match</span> (<span class="hl-id">next</span> <span class="hl-id">table</span> <span class="hl-id">b</span>) <span class="hl-id">bs</span></span>
 </code></pre></div>
 </figure>
 <h3 id="beethoven-haskell-resources"><a href="#beethoven-haskell-resources">Resources</a></h3>
@@ -226,24 +226,24 @@ He would love <a href="https://scala-lang.org/">Scala</a>:</p>
 <figure><label class="margin-toggle" for="mn-scala-snippet">⊕</label><input type="checkbox" id="mn-scala-snippet" class="margin-toggle"><span class="marginnote">
   The Scala way of saying that optional values are just an instance of a monoid in the category of endofunctors.
   This snippet comes from the <a href="https://github.com/scalaz/scalaz#type-class-instance-definition"><code>scalaz</code></a> library documentation.
-</span><div class="source-container"><pre class="source scala"><code><span class="line">implicit val <em>option</em>: Traverse[Option] with MonadPlus[Option] =</span>
-<span class="line">  new Traverse[Option] with MonadPlus[Option] {</span>
-<span class="line">    def <em>point</em>[A](a: =&gt; A) = Some(a)</span>
+</span><div class="source-container"><pre class="source scala"><code><span class="line"><span class="hl-kw">implicit</span> <span class="hl-kw">val</span> <em>option</em>: Traverse[Option] <span class="hl-kw">with</span> MonadPlus[Option] =</span>
+<span class="line">  <span class="hl-kw">new</span> Traverse[Option] <span class="hl-kw">with</span> MonadPlus[Option] {</span>
+<span class="line">    <span class="hl-kw">def</span> <em>point</em>[A](a: =&gt; A) = Some(a)</span>
 <span class="line"></span>
-<span class="line">    def <em>bind</em>[A, B](fa: Option[A])(f: A =&gt; Option[B]): Option[B] = fa flatMap f</span>
+<span class="line">    <span class="hl-kw">def</span> <em>bind</em>[A, B](fa: Option[A])(f: A =&gt; Option[B]): Option[B] = fa flatMap f</span>
 <span class="line"></span>
-<span class="line">    override def <em>map</em>[A, B](fa: Option[A])(f: A =&gt; B): Option[B] = fa map f</span>
+<span class="line">    <span class="hl-kw">override</span> <span class="hl-kw">def</span> <em>map</em>[A, B](fa: Option[A])(f: A =&gt; B): Option[B] = fa map f</span>
 <span class="line"></span>
-<span class="line">    def <em>traverseImpl</em>[F[_], A, B](fa: Option[A])(f: A =&gt; F[B])(implicit F: Applicative[F]) =</span>
+<span class="line">    <span class="hl-kw">def</span> <em>traverseImpl</em>[F[_], A, B](fa: Option[A])(f: A =&gt; F[B])(<span class="hl-kw">implicit</span> F: Applicative[F]) =</span>
 <span class="line">      fa map (a =&gt; F.map(f(a))(Some(_): Option[B])) getOrElse F.point(None)</span>
 <span class="line"></span>
-<span class="line">    def <em>empty</em>[A]: Option[A] = None</span>
+<span class="line">    <span class="hl-kw">def</span> <em>empty</em>[A]: Option[A] = None</span>
 <span class="line"></span>
-<span class="line">    def <em>plus</em>[A](a: Option[A], b: =&gt; Option[A]) = a orElse b</span>
+<span class="line">    <span class="hl-kw">def</span> <em>plus</em>[A](a: Option[A], b: =&gt; Option[A]) = a orElse b</span>
 <span class="line"></span>
-<span class="line">    def <em>foldR</em>[A, B](fa: Option[A], z: B)(f: (A) =&gt; (=&gt; B) =&gt; B): B = fa match {</span>
-<span class="line">      case Some(a) =&gt; f(a)(z)</span>
-<span class="line">      case None =&gt; z</span>
+<span class="line">    <span class="hl-kw">def</span> <em>foldR</em>[A, B](fa: Option[A], z: B)(f: (A) =&gt; (=&gt; B) =&gt; B): B = fa <span class="hl-kw">match</span> {</span>
+<span class="line">      <span class="hl-kw">case</span> Some(a) =&gt; f(a)(z)</span>
+<span class="line">      <span class="hl-kw">case</span> None =&gt; z</span>
 <span class="line">    }</span>
 <span class="line">}</span>
 </code></pre></div>

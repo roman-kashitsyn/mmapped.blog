@@ -131,7 +131,7 @@ If the log becomes inconsistent with the internal state, the test causing the di
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">result</span> = <span class="hl-id">update_balance_impl</span>(<span class="hl-id">arg</span>);</span>
 <span class="line"></span>
 <span class="line">    #[<span class="hl-id">cfg</span>(<span class="hl-id">feature</span> = <span class="hl-str">&quot;debug_version&quot;</span>)]</span>
-<span class="line">    <span class="hl-kw">if</span> <span class="hl-kw">let</span> <span class="hl-var">Err</span>(<span class="hl-id">msg</span>) = <span class="hl-id">replay_event_log</span>().<span class="hl-id">check_equals_to</span>(&amp;<span class="hl-id">canister_state</span>) {</span>
+<span class="line">    <span class="hl-kw">if</span> <span class="hl-kw">let</span> <span class="hl-id">Err</span>(<span class="hl-id">msg</span>) = <span class="hl-id">replay_event_log</span>().<span class="hl-id">check_equals_to</span>(&amp;<span class="hl-id">canister_state</span>) {</span>
 <span class="line">      <span class="hl-id">ic_cdk</span>::<span class="hl-id">trap</span>(&amp;<span class="hl-id">msg</span>);</span>
 <span class="line">    }</span>
 <span class="line"></span>

@@ -5,6 +5,8 @@
 //! While the site has errors, every page lists all of them instead.
 //!
 //! [`get`] decides what to answer; axum speaks HTTP for it.
+//! [`get_page`] answers from a site loaded once, for callers that make many
+//! requests.
 
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -24,7 +26,7 @@ use crate::build::{self, STATIC};
 use crate::html::escape;
 use crate::pages::Options;
 use crate::report;
-use crate::site::{self, display, Failure};
+use crate::site::{self, display, Failure, Site};
 
 /// The answer to a request.
 #[derive(Clone, Debug)]
@@ -73,15 +75,28 @@ pub fn get(input: &Path, options: &Options, uri: &Uri) -> Response {
         };
     }
     match site::load(input) {
-        Ok(site) => match build::render(&site, options, &path) {
-            Some(content) => Response {
-                status: 200,
-                content_type: content_type(&path),
-                body: content.into_bytes(),
-            },
-            None => Response::not_found(&format!("no page at /{path}")),
-        },
+        Ok(site) => page(&site, options, &path),
         Err(failure) => error_page(&failure),
+    }
+}
+
+/// The answer to `GET uri` for a page of a site that is already loaded.
+/// Static files are not pages, so a request for one finds nothing.
+pub fn get_page(site: &Site, options: &Options, uri: &Uri) -> Response {
+    match site_path(uri) {
+        Ok(path) => page(site, options, &path),
+        Err(response) => response,
+    }
+}
+
+fn page(site: &Site, options: &Options, path: &str) -> Response {
+    match build::render(site, options, path) {
+        Some(content) => Response {
+            status: 200,
+            content_type: content_type(path),
+            body: content.into_bytes(),
+        },
+        None => Response::not_found(&format!("no page at /{path}")),
     }
 }
 

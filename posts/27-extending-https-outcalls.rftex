@@ -220,7 +220,7 @@ fn transform(args: TransformArgs) -> HttpResponse {
 
 It's time to send a multi-\textsc{http} request to the example price feed \textsc{api}.
 
-\begin{code}[rust]
+\begin{code}[rust,sketch]
 #[ic_cdk::update]
 async fn observe_icp_price() -> PriceReport {
     let request = HttpRequest {
@@ -260,7 +260,7 @@ Note that we cannot assume that all responses are parseable since malicious node
 Finally, we select the median price and timestamp independently.
 We cannot assume the entire response is trustworthy only because one of its fields lies in the middle.
 
-\begin{code}[rust]
+\begin{code}[rust,sketch]
     let median_price = price_responses
         .select_nth_unstable_by_key(n / 2, |r| r.price)
         .1.price;

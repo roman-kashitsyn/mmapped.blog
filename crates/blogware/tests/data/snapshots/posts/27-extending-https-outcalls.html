@@ -121,9 +121,9 @@ This section is a walk through an implementation of a simplistic price feed cani
 Treat the code as pseudo-code: it has never been tested or compiled.</p>
 <p>First, we import the necessary <span class="smallcaps">api</span> to make <span class="smallcaps">https</span> requests.
 Imports marked in bold do not exist yet.</p>
-<div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">use</span> <span class="hl-id">ic0</span>::<b>max_faulty_nodes</b>;</span>
+<div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">use</span> <span class="hl-id">ic0</span>::<span class="hl-id"><b>max_faulty_nodes</b></span>;</span>
 <span class="line"><span class="hl-kw">use</span> <span class="hl-id">ic_cdk</span>::<span class="hl-id">api</span>::<span class="hl-id">management_canister</span>::<span class="hl-id">http_request</span>::{</span>
-<span class="line">    <b>mutli_http_request</b>,</span>
+<span class="line">    <span class="hl-id"><b>mutli_http_request</b></span>,</span>
 <span class="line">    <span class="hl-id">CanisterHttpRequestArgument</span>, <span class="hl-id">HttpHeader</span>, <span class="hl-id">HttpMethod</span>, <span class="hl-id">HttpResponse</span>, <span class="hl-id">TransformArgs</span>,</span>
 <span class="line">    <span class="hl-id">TransformContext</span>,</span>
 <span class="line">};</span>
@@ -157,7 +157,7 @@ The function removes the response headers and replaces the response body with it
 </code></pre></div>
 <p>
 It’s time to send a multi-<span class="smallcaps">http</span> request to the example price feed <span class="smallcaps">api</span>.</p>
-<div class="source-container"><pre class="source rust"><code><span class="line">#[<span class="hl-id">ic_cdk</span>::<span class="hl-id">update</span>]</span>
+<div class="source-container"><pre class="source rust sketch"><code><span class="line">#[<span class="hl-id">ic_cdk</span>::<span class="hl-id">update</span>]</span>
 <span class="line"><span class="hl-kw">async</span> <span class="hl-kw">fn</span> <span class="hl-defun">observe_icp_price</span>() -&gt; <span class="hl-id">PriceReport</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">request</span> = <span class="hl-id">HttpRequest</span> {</span>
 <span class="line">        <span class="hl-id">url</span>: <span class="hl-str">&quot;https://api.example-exchange.com/price-feed?pair=ICP-USD&quot;</span>.<span class="hl-id">to_string</span>(),</span>
@@ -174,7 +174,7 @@ It’s time to send a multi-<span class="smallcaps">http</span> request to the e
 Note that we cannot assume that all responses are parseable since malicious nodes can intentionally reply with garbage.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">price_responses</span>: <span class="hl-id">Vec</span>&lt;<span class="hl-id">ExamplePriceResponse</span>&gt; = <span class="hl-id">vec</span>![];</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">faulty_responses</span> = 0;</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">http_response</span> <span class="hl-kw">in</span> <span class="hl-id">http_responses</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">http_response</span> <span class="hl-kw">in</span> <span class="hl-id">http_responses</span> {</span>
 <span class="line">        <span class="hl-kw">match</span> <span class="hl-id">serde_json</span>::<span class="hl-id">from_slice</span>(&amp;<span class="hl-id">http_response</span>.<span class="hl-id">body</span>) {</span>
 <span class="line">            <span class="hl-id">Ok</span>(<span class="hl-id">price_response</span>) =&gt; {</span>
 <span class="line">                <span class="hl-id">price_responses</span>.<span class="hl-id">push</span>(<span class="hl-id">price_response</span>);</span>
@@ -191,11 +191,11 @@ Note that we cannot assume that all responses are parseable since malicious node
 </code></pre></div>
 <p>Finally, we select the median price and timestamp independently.
 We cannot assume the entire response is trustworthy only because one of its fields lies in the middle.</p>
-<div class="source-container"><pre class="source rust"><code><span class="line">    <span class="hl-kw">let</span> <span class="hl-var">median_price</span> = <span class="hl-id">price_responses</span></span>
-<span class="line">        .<span class="hl-id">select_nth_unstable_by_key</span>(<span class="hl-id">n</span> / 2, |<span class="hl-id">r</span>| <span class="hl-id">r</span>.<span class="hl-id">price</span>)</span>
+<div class="source-container"><pre class="source rust sketch"><code><span class="line">    <span class="hl-kw">let</span> <span class="hl-var">median_price</span> = <span class="hl-id">price_responses</span></span>
+<span class="line">        .<span class="hl-id">select_nth_unstable_by_key</span>(<span class="hl-id">n</span> / 2, |<span class="hl-var">r</span>| <span class="hl-id">r</span>.<span class="hl-id">price</span>)</span>
 <span class="line">        .1.<span class="hl-id">price</span>;</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">median_ts</span> = <span class="hl-id">price_responses</span></span>
-<span class="line">        .<span class="hl-id">select_nth_unstable_by_key</span>(<span class="hl-id">n</span> / 2, |<span class="hl-id">r</span>| <span class="hl-id">r</span>.<span class="hl-id">timestamp_seconds</span>)</span>
+<span class="line">        .<span class="hl-id">select_nth_unstable_by_key</span>(<span class="hl-id">n</span> / 2, |<span class="hl-var">r</span>| <span class="hl-id">r</span>.<span class="hl-id">timestamp_seconds</span>)</span>
 <span class="line">        .1.<span class="hl-id">timestamp_seconds</span>;</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-id">PriceReport</span> {</span>

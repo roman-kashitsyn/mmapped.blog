@@ -63,15 +63,15 @@ The programmer does not need to call <code>commit</code> explicitly to mark exec
 </span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">main</span>() {</span>
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">state</span> = <span class="hl-id">State</span>::<span class="hl-id">new</span>();</span>
 <span class="line">  <span class="hl-kw">loop</span> {</span>
-<span class="line">    <b>let snapshot = state.clone();</b></span>
+<span class="line">    <b><span class="hl-kw">let</span> <span class="hl-var">snapshot</span> = <span class="hl-id">state</span>.<span class="hl-id">clone</span>();</b></span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">input_message</span> = <span class="hl-id">receive</span>();</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">match</span> <span class="hl-id">dispatch</span>(&amp;<span class="hl-kw">mut</span> <span class="hl-id">state</span>, &amp;<span class="hl-id">input_message</span>) {</span>
 <span class="line">      <span class="hl-id">Ok</span>(<span class="hl-id">out_msgs</span>) =&gt; <span class="hl-id">send</span>(<span class="hl-id">out_msgs</span>),</span>
-<span class="line">      <span class="hl-id">Trap</span>(<span class="hl-id">_</span>) =&gt; {</span>
+<span class="line">      <span class="hl-id">Trap</span>(_) =&gt; {</span>
 <span class="line">        <span class="hl-comment">// If the message execution trapped, roll back to the last snapshot.</span></span>
-<span class="line">        <b>state = snapshot;</b></span>
+<span class="line">        <b><span class="hl-id">state</span> = <span class="hl-id">snapshot</span>;</b></span>
 <span class="line">        <span class="hl-kw">continue</span>;</span>
 <span class="line">      }</span>
 <span class="line">    }</span>
@@ -153,21 +153,21 @@ We can build a robust and efficient memory access detection mechanism by combini
 <span class="line"><span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">touched_pages</span> = <span class="hl-id">bit_vector</span>();</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Mark actor's memory as non-readable and non-writeabe.</span></span>
-<span class="line"><b>mprotect</b>(<span class="hl-id">mem</span>.<span class="hl-id">start</span>(), <span class="hl-id">mem</span>.<span class="hl-id">len</span>(), <b>PROT_NONE</b>);</span>
+<span class="line"><span class="hl-id"><b>mprotect</b></span>(<span class="hl-id">mem</span>.<span class="hl-id">start</span>(), <span class="hl-id">mem</span>.<span class="hl-id">len</span>(), <span class="hl-id"><b>PROT_NONE</b></span>);</span>
 <span class="line"></span>
-<span class="line"><span class="hl-id">set_signal_handler</span>(<span class="hl-id">SIGSEGV</span>, |<span class="hl-id">address</span>, <span class="hl-id">is_read</span>| {</span>
+<span class="line"><span class="hl-id">set_signal_handler</span>(<span class="hl-id">SIGSEGV</span>, |<span class="hl-var">address</span>, <span class="hl-var">is_read</span>| {</span>
 <span class="line">  <span class="hl-id">touched_pages</span>.<span class="hl-id">set</span>(<span class="hl-id">address</span>.<span class="hl-id">page_index</span>());</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-kw">if</span> <span class="hl-id">is_read</span> {</span>
 <span class="line">    <span class="hl-comment">// Allow the process to read from the page.</span></span>
 <span class="line">    <span class="hl-comment">// Subsequent read from the page will not trigger the</span></span>
 <span class="line">    <span class="hl-comment">// signal handler, but writes to the page will.</span></span>
-<span class="line">    <span class="hl-id">mprotect</span>(<span class="hl-id">address</span>.<span class="hl-id">page_start</span>(), <span class="hl-id">PAGE_SIZE</span>, <b>PROT_READ</b>);</span>
+<span class="line">    <span class="hl-id">mprotect</span>(<span class="hl-id">address</span>.<span class="hl-id">page_start</span>(), <span class="hl-id">PAGE_SIZE</span>, <span class="hl-id"><b>PROT_READ</b></span>);</span>
 <span class="line">  } <span class="hl-kw">else</span> {</span>
 <span class="line">    <span class="hl-comment">// Allow the process to read from and write to the page.</span></span>
 <span class="line">    <span class="hl-comment">// Subsequent reads from and writes to the page will not trigger</span></span>
 <span class="line">    <span class="hl-comment">// the signal handler.</span></span>
-<span class="line">    <span class="hl-id">mprotect</span>(<span class="hl-id">address</span>.<span class="hl-id">page_start</span>(), <span class="hl-id">PAGE_SIZE</span>, <b>PROT_READ</b> | <b>PROT_WRITE</b>);</span>
+<span class="line">    <span class="hl-id">mprotect</span>(<span class="hl-id">address</span>.<span class="hl-id">page_start</span>(), <span class="hl-id">PAGE_SIZE</span>, <span class="hl-id"><b>PROT_READ</b></span> | <span class="hl-id"><b>PROT_WRITE</b></span>);</span>
 <span class="line">    <span class="hl-id">dirty_pages</span>.<span class="hl-id">set</span>(<span class="hl-id">address</span>.<span class="hl-id">page_index</span>());</span>
 <span class="line">  }</span>
 <span class="line">});</span>
@@ -180,7 +180,7 @@ We can build a robust and efficient memory access detection mechanism by combini
 <p>Let us see the state machine in action on a simple example:
 an actor stores an array of integers; it needs to find a specific integer in the array and replace it with another.</p>
 <figure><label class="margin-toggle" for="mn-replace-func">⊕</label><input type="checkbox" id="mn-replace-func" class="margin-toggle"><span class="marginnote">An example of a function triggering the memory access mechanism.</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">replace</span>(<span class="hl-var">array</span>: &amp;<span class="hl-kw">mut</span> [<span class="hl-id">u32</span>], <span class="hl-var">src</span>: <span class="hl-id">u32</span>, <span class="hl-var">dst</span>: <span class="hl-id">u32</span>) {</span>
-<span class="line">  <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">array</span>.<span class="hl-id">len</span>() {</span>
+<span class="line">  <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">array</span>.<span class="hl-id">len</span>() {</span>
 <span class="line">    <span class="hl-kw">if</span> <span class="hl-id">array</span>[<span class="hl-id">i</span>] == <span class="hl-id">src</span> {</span>
 <span class="line">      <span class="hl-id">array</span>[<span class="hl-id">i</span>] = <span class="hl-id">dst</span>;</span>
 <span class="line">      <span class="hl-kw">break</span>;</span>

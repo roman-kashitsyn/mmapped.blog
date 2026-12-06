@@ -130,33 +130,33 @@ This approach is similar to using composition instead of inheritance in the OOP 
 <p>In our first attempt, we will model each numeric type with a separate Haskell type.</p>
 <figure><label class="margin-toggle" for="mn-functional-nums">⊕</label><input type="checkbox" id="mn-functional-nums" class="margin-toggle"><span class="marginnote">
   Modeling the <code>Natural</code> and <code>Integer</code> numeric types in Haskell.
-</span><div class="source-container"><pre class="source haskell"><code><span class="line">-- Each natural is either zero or a successor of a smaller number.</span>
-<span class="line">data Natural = Zero | Succ Natural -- <span class="circled-ref" data-num-glyph="①" aria-label="step 1" role="img"></span></span>
+</span><div class="source-container"><pre class="source haskell"><code><span class="line"><span class="hl-comment">-- Each natural is either zero or a successor of a smaller number.</span></span>
+<span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">Natural</span> = <span class="hl-id">Zero</span> | <span class="hl-id">Succ</span> <span class="hl-id">Natural</span> <span class="hl-comment">-- <span class="circled-ref" data-num-glyph="①" aria-label="step 1" role="img"></span></span></span>
 <span class="line"></span>
-<span class="line">-- There are two disjoint classes of integers:</span>
-<span class="line">-- <span class="math">n</span> and <span class="math">-1 - n</span> for all natural values of <span class="math">n</span>.</span>
-<span class="line">data Integer = NonNegative Natural | MinusOneMinus Natural -- <span class="circled-ref" data-num-glyph="②" aria-label="step 2" role="img"></span></span>
+<span class="line"><span class="hl-comment">-- There are two disjoint classes of integers:</span></span>
+<span class="line"><span class="hl-comment">-- <span class="math">n</span> and <span class="math">-1 - n</span> for all natural values of <span class="math">n</span>.</span></span>
+<span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">Integer</span> = <span class="hl-id">NonNegative</span> <span class="hl-id">Natural</span> | <span class="hl-id">MinusOneMinus</span> <span class="hl-id">Natural</span> <span class="hl-comment">-- <span class="circled-ref" data-num-glyph="②" aria-label="step 2" role="img"></span></span></span>
 <span class="line"></span>
-<span class="line">-- We model the `is a' relation as a pure total function</span>
-<span class="line">-- mapping naturals to integers.</span>
-<span class="line">int_of_nat :: Natural -&gt; Integer -- <span class="circled-ref" data-num-glyph="③" aria-label="step 3" role="img"></span></span>
-<span class="line">int_of_nat = NonNegative</span>
+<span class="line"><span class="hl-comment">-- We model the `is a' relation as a pure total function</span></span>
+<span class="line"><span class="hl-comment">-- mapping naturals to integers.</span></span>
+<span class="line"><span class="hl-defun">int_of_nat</span> :: <span class="hl-id">Natural</span> -&gt; <span class="hl-id">Integer</span> <span class="hl-comment">-- <span class="circled-ref" data-num-glyph="③" aria-label="step 3" role="img"></span></span></span>
+<span class="line"><span class="hl-var">int_of_nat</span> = <span class="hl-id">NonNegative</span></span>
 <span class="line"></span>
-<span class="line">-- We can model the reverse relation as a partial function</span>
-<span class="line">-- mapping integers to naturals.</span>
-<span class="line">nat_of_int :: Integer -&gt; Maybe Natural</span>
-<span class="line">nat_of_int (NonNegative n) = Just n</span>
-<span class="line">nat_of_int (MinusOneMinus _) = Nothing</span>
+<span class="line"><span class="hl-comment">-- We can model the reverse relation as a partial function</span></span>
+<span class="line"><span class="hl-comment">-- mapping integers to naturals.</span></span>
+<span class="line"><span class="hl-defun">nat_of_int</span> :: <span class="hl-id">Integer</span> -&gt; <span class="hl-id">Maybe</span> <span class="hl-id">Natural</span></span>
+<span class="line"><span class="hl-defun">nat_of_int</span> (<span class="hl-id">NonNegative</span> <span class="hl-id">n</span>) = <span class="hl-id">Just</span> <span class="hl-id">n</span></span>
+<span class="line"><span class="hl-defun">nat_of_int</span> (<span class="hl-id">MinusOneMinus</span> _) = <span class="hl-id">Nothing</span></span>
 <span class="line"></span>
-<span class="line">plus_nat :: Natural -&gt; Natural -&gt; Natural</span>
-<span class="line">plus_nat n Zero = n</span>
-<span class="line">plus_nat n (Succ m) = Succ (plus_nat n m)</span>
+<span class="line"><span class="hl-defun">plus_nat</span> :: <span class="hl-id">Natural</span> -&gt; <span class="hl-id">Natural</span> -&gt; <span class="hl-id">Natural</span></span>
+<span class="line"><span class="hl-defun">plus_nat</span> <span class="hl-id">n</span> <span class="hl-id">Zero</span> = <span class="hl-id">n</span></span>
+<span class="line"><span class="hl-defun">plus_nat</span> <span class="hl-id">n</span> (<span class="hl-id">Succ</span> <span class="hl-id">m</span>) = <span class="hl-id">Succ</span> (<span class="hl-id">plus_nat</span> <span class="hl-id">n</span> <span class="hl-id">m</span>)</span>
 <span class="line"></span>
-<span class="line">plus_int :: Integer -&gt; Integer -&gt; Integer</span>
-<span class="line">plus_int = …</span>
+<span class="line"><span class="hl-defun">plus_int</span> :: <span class="hl-id">Integer</span> -&gt; <span class="hl-id">Integer</span> -&gt; <span class="hl-id">Integer</span></span>
+<span class="line"><span class="hl-var">plus_int</span> = <span class="hl-kw">undefined</span></span>
 <span class="line"></span>
-<span class="line">minus_int :: Integer -&gt; Integer -&gt; Integer</span>
-<span class="line">minus_int = …</span>
+<span class="line"><span class="hl-defun">minus_int</span> :: <span class="hl-id">Integer</span> -&gt; <span class="hl-id">Integer</span> -&gt; <span class="hl-id">Integer</span></span>
+<span class="line"><span class="hl-var">minus_int</span> = <span class="hl-kw">undefined</span></span>
 </code></pre></div>
 </figure>
 <ol class="circled"><li data-num-glyph="①">
@@ -176,16 +176,16 @@ We can easily change the implementation of naturals (e.g., use the more efficien
 We can add a universal <code>Number</code> type to reclaim this property.</p>
 <figure><label class="margin-toggle" for="mn-universal-number">⊕</label><input type="checkbox" id="mn-universal-number" class="margin-toggle"><span class="marginnote">
   Modeling the numeric tower in Haskell with a sum type.
-</span><div class="source-container"><pre class="source haskell"><code><span class="line">-- The sum type encoding all number types.</span>
-<span class="line">data Number = Nat Natural | Int Integer</span>
+</span><div class="source-container"><pre class="source haskell"><code><span class="line"><span class="hl-comment">-- The sum type encoding all number types.</span></span>
+<span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">Number</span> = <span class="hl-id">Nat</span> <span class="hl-id">Natural</span> | <span class="hl-id">Int</span> <span class="hl-id">Integer</span></span>
 <span class="line"></span>
-<span class="line">-- Adds arbitrary numbers.</span>
-<span class="line">plus :: Number -&gt; Number -&gt; Number</span>
-<span class="line">plus = …</span>
+<span class="line"><span class="hl-comment">-- Adds arbitrary numbers.</span></span>
+<span class="line"><span class="hl-defun">plus</span> :: <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
+<span class="line"><span class="hl-var">plus</span> = <span class="hl-kw">undefined</span></span>
 <span class="line"></span>
-<span class="line">-- Subtracts arbitrary numbers.</span>
-<span class="line">minus :: Number -&gt; Number -&gt; Number</span>
-<span class="line">minus = …</span>
+<span class="line"><span class="hl-comment">-- Subtracts arbitrary numbers.</span></span>
+<span class="line"><span class="hl-defun">minus</span> :: <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
+<span class="line"><span class="hl-var">minus</span> = <span class="hl-kw">undefined</span></span>
 </code></pre></div>
 </figure>
 <p>This design might seem like a re-iteration of the <code>Number</code> interface story from the OO world, but it’s not:</p>
@@ -203,40 +203,40 @@ We then apply the binary operator dealing with numbers of the same promoted type
 Finally, we demote the result to the simplest type that can hold the value.</p>
 <figure><label class="margin-toggle" for="mn-universal-number">⊕</label><input type="checkbox" id="mn-universal-number" class="margin-toggle"><span class="marginnote">
   Reducing the boilerplate with type promotion.
-</span><div class="source-container"><pre class="source haskell"><code><span class="line">data Number = Nat Natural | Int Integer</span>
+</span><div class="source-container"><pre class="source haskell"><code><span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">Number</span> = <span class="hl-id">Nat</span> <span class="hl-id">Natural</span> | <span class="hl-id">Int</span> <span class="hl-id">Integer</span></span>
 <span class="line"></span>
-<span class="line">-- Promotes the arguments to the largest common type.</span>
-<span class="line">promote :: (Number, Number) -&gt; (Number, Number)</span>
-<span class="line">promote (Nat n, Int m) = (Int (int_of_nat n), Int m) </span>
-<span class="line">promote (Int n, Nat m) = (Int n, Int (int_of_nat m))</span>
-<span class="line">promote x = x</span>
+<span class="line"><span class="hl-comment">-- Promotes the arguments to the largest common type.</span></span>
+<span class="line"><span class="hl-defun">promote</span> :: (<span class="hl-id">Number</span>, <span class="hl-id">Number</span>) -&gt; (<span class="hl-id">Number</span>, <span class="hl-id">Number</span>)</span>
+<span class="line"><span class="hl-defun">promote</span> (<span class="hl-id">Nat</span> <span class="hl-id">n</span>, <span class="hl-id">Int</span> <span class="hl-id">m</span>) = (<span class="hl-id">Int</span> (<span class="hl-id">int_of_nat</span> <span class="hl-id">n</span>), <span class="hl-id">Int</span> <span class="hl-id">m</span>) </span>
+<span class="line"><span class="hl-defun">promote</span> (<span class="hl-id">Int</span> <span class="hl-id">n</span>, <span class="hl-id">Nat</span> <span class="hl-id">m</span>) = (<span class="hl-id">Int</span> <span class="hl-id">n</span>, <span class="hl-id">Int</span> (<span class="hl-id">int_of_nat</span> <span class="hl-id">m</span>))</span>
+<span class="line"><span class="hl-defun">promote</span> <span class="hl-id">x</span> = <span class="hl-id">x</span></span>
 <span class="line"></span>
-<span class="line">-- Reduces the number to its most canonical form.</span>
-<span class="line">simplify :: Number -&gt; Number</span>
-<span class="line">simplify (Int (NonNegative n)) = Nat n</span>
-<span class="line">simplify x = x</span>
+<span class="line"><span class="hl-comment">-- Reduces the number to its most canonical form.</span></span>
+<span class="line"><span class="hl-defun">simplify</span> :: <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
+<span class="line"><span class="hl-defun">simplify</span> (<span class="hl-id">Int</span> (<span class="hl-id">NonNegative</span> <span class="hl-id">n</span>)) = <span class="hl-id">Nat</span> <span class="hl-id">n</span></span>
+<span class="line"><span class="hl-defun">simplify</span> <span class="hl-id">x</span> = <span class="hl-id">x</span></span>
 <span class="line"></span>
-<span class="line">type BinaryOp = Number -&gt; Number -&gt; Number</span>
+<span class="line"><span class="hl-kw">type</span> <span class="hl-typedef">BinaryOp</span> = <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
 <span class="line"></span>
-<span class="line">-- Implements a total binary operation given a kernel defined</span>
-<span class="line">-- only on numbers of the same type.</span>
-<span class="line">impl_binary_op :: BinaryOp -&gt; BinaryOp</span>
-<span class="line">impl_binary_op kernel x y = let (x', y') = promote (x, y)</span>
-<span class="line">                            in simplify (kernel x' y')</span>
+<span class="line"><span class="hl-comment">-- Implements a total binary operation given a kernel defined</span></span>
+<span class="line"><span class="hl-comment">-- only on numbers of the same type.</span></span>
+<span class="line"><span class="hl-defun">impl_binary_op</span> :: <span class="hl-id">BinaryOp</span> -&gt; <span class="hl-id">BinaryOp</span></span>
+<span class="line"><span class="hl-defun">impl_binary_op</span> <span class="hl-id">kernel</span> <span class="hl-id">x</span> <span class="hl-id">y</span> = <span class="hl-kw">let</span> (<span class="hl-id">x'</span>, <span class="hl-id">y'</span>) = <span class="hl-id">promote</span> (<span class="hl-id">x</span>, <span class="hl-id">y</span>)</span>
+<span class="line">                            <span class="hl-kw">in</span> <span class="hl-id">simplify</span> (<span class="hl-id">kernel</span> <span class="hl-id">x'</span> <span class="hl-id">y'</span>)</span>
 <span class="line"></span>
-<span class="line">-- Adds arbitrary numbers.</span>
-<span class="line">plus :: Number -&gt; Number -&gt; Number</span>
-<span class="line">plus x y = impl_binary_op plus_simple x y</span>
-<span class="line">  where plus_simple (Nat n) (Nat m) = Nat (plus_nat n m)</span>
-<span class="line">        plus_simple (Int n) (Int m) = Int (plus_int n m)</span>
-<span class="line">        plus_simple _ _ = undefined</span>
+<span class="line"><span class="hl-comment">-- Adds arbitrary numbers.</span></span>
+<span class="line"><span class="hl-defun">plus</span> :: <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
+<span class="line"><span class="hl-defun">plus</span> <span class="hl-id">x</span> <span class="hl-id">y</span> = <span class="hl-id">impl_binary_op</span> <span class="hl-id">plus_simple</span> <span class="hl-id">x</span> <span class="hl-id">y</span></span>
+<span class="line">  <span class="hl-kw">where</span> <span class="hl-defun">plus_simple</span> (<span class="hl-id">Nat</span> <span class="hl-id">n</span>) (<span class="hl-id">Nat</span> <span class="hl-id">m</span>) = <span class="hl-id">Nat</span> (<span class="hl-id">plus_nat</span> <span class="hl-id">n</span> <span class="hl-id">m</span>)</span>
+<span class="line">        <span class="hl-defun">plus_simple</span> (<span class="hl-id">Int</span> <span class="hl-id">n</span>) (<span class="hl-id">Int</span> <span class="hl-id">m</span>) = <span class="hl-id">Int</span> (<span class="hl-id">plus_int</span> <span class="hl-id">n</span> <span class="hl-id">m</span>)</span>
+<span class="line">        <span class="hl-defun">plus_simple</span> _ _ = <span class="hl-kw">undefined</span></span>
 <span class="line"></span>
-<span class="line">-- Subtracts arbitrary numbers.</span>
-<span class="line">minus :: Number -&gt; Number -&gt; Number</span>
-<span class="line">minus x y = impl_binary_op minus_simple x y</span>
-<span class="line">  where minus_simple (Nat n) (Nat m) = Int (minus_int (int_of_nat n) (int_of_nat m))</span>
-<span class="line">        minus_simple (Int n) (Int m) = Int (minus_int n m)</span>
-<span class="line">        minus_simple _ _ = undefined</span>
+<span class="line"><span class="hl-comment">-- Subtracts arbitrary numbers.</span></span>
+<span class="line"><span class="hl-defun">minus</span> :: <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span> -&gt; <span class="hl-id">Number</span></span>
+<span class="line"><span class="hl-defun">minus</span> <span class="hl-id">x</span> <span class="hl-id">y</span> = <span class="hl-id">impl_binary_op</span> <span class="hl-id">minus_simple</span> <span class="hl-id">x</span> <span class="hl-id">y</span></span>
+<span class="line">  <span class="hl-kw">where</span> <span class="hl-defun">minus_simple</span> (<span class="hl-id">Nat</span> <span class="hl-id">n</span>) (<span class="hl-id">Nat</span> <span class="hl-id">m</span>) = <span class="hl-id">Int</span> (<span class="hl-id">minus_int</span> (<span class="hl-id">int_of_nat</span> <span class="hl-id">n</span>) (<span class="hl-id">int_of_nat</span> <span class="hl-id">m</span>))</span>
+<span class="line">        <span class="hl-defun">minus_simple</span> (<span class="hl-id">Int</span> <span class="hl-id">n</span>) (<span class="hl-id">Int</span> <span class="hl-id">m</span>) = <span class="hl-id">Int</span> (<span class="hl-id">minus_int</span> <span class="hl-id">n</span> <span class="hl-id">m</span>)</span>
+<span class="line">        <span class="hl-defun">minus_simple</span> _ _ = <span class="hl-kw">undefined</span></span>
 </code></pre></div>
 </figure>
 <p>The <code>impl_binary_op</code> function captures the promote/execute/simplify pattern.

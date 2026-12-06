@@ -303,7 +303,7 @@ pub struct \href{https://github.com/bytecodealliance/lucet/blob/51fb1ed414fe44f8
     export_names: Vec<&'a str>,
 }
 
-\ldots
+// \ldots
 
 /// A variant of `GlobalSpec` with owned strings throughout.
 /// This type is useful when directly building up a value to be serialized.

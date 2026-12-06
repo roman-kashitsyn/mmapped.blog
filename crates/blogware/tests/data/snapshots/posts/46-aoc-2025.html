@@ -47,8 +47,8 @@ we get the following recurrence:</p>
 <figure><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">max_numeric_subsequence</span>(<span class="hl-var">b</span>: &amp;[<span class="hl-id">u8</span>], <span class="hl-var">max_k</span>: <span class="hl-id">usize</span>) -&gt; <span class="hl-id">u64</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">b</span>.<span class="hl-id">len</span>();</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">m</span> = <span class="hl-id">vec</span>![<span class="hl-id">vec</span>![0; <span class="hl-id">n</span> + 1]; <span class="hl-id">max_k</span> + 1];</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">k</span> <span class="hl-kw">in</span> 1..=<span class="hl-id">max_k</span> {</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 1..=<span class="hl-id">n</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">k</span> <span class="hl-kw">in</span> 1..=<span class="hl-id">max_k</span> {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 1..=<span class="hl-id">n</span> {</span>
 <span class="line">            <span class="hl-id">m</span>[<span class="hl-id">k</span>][<span class="hl-id">i</span>] = <span class="hl-id">m</span>[<span class="hl-id">k</span>][<span class="hl-id">i</span>-1].<span class="hl-id">max</span>(10 * <span class="hl-id">m</span>[<span class="hl-id">k</span>-1][<span class="hl-id">i</span>-1] + <span class="hl-id">b</span>[<span class="hl-id">i</span>-1] <span class="hl-kw">as</span> <span class="hl-id">u64</span>);</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
@@ -78,15 +78,15 @@ The number of paths to a space is the sum of paths to its parents.</p>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">ts</span> = <span class="hl-id">vec</span>![<span class="hl-id">vec</span>![0; <span class="hl-id">m</span>]; <span class="hl-id">n</span>];</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">s</span> = <span class="hl-id">g</span>[0]</span>
 <span class="line">        .<span class="hl-id">iter</span>()</span>
-<span class="line">        .<span class="hl-id">position</span>(|<span class="hl-id">c</span>| *<span class="hl-id">c</span> == '<span class="hl-id">S</span>')</span>
+<span class="line">        .<span class="hl-id">position</span>(|<span class="hl-var">c</span>| *<span class="hl-id">c</span> == <span class="hl-str">'S'</span>)</span>
 <span class="line">        .<span class="hl-id">expect</span>(<span class="hl-str">&quot;the first row should have the starting position&quot;</span>);</span>
 <span class="line">    <span class="hl-id">ts</span>[0][<span class="hl-id">s</span>] = 1;</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">splits</span> = 0;</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 1..<span class="hl-id">n</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 1..<span class="hl-id">n</span> {</span>
 <span class="line">        <span class="hl-kw">for</span> (<span class="hl-id">j</span>, <span class="hl-id">c</span>) <span class="hl-kw">in</span> <span class="hl-id">g</span>[<span class="hl-id">i</span>].<span class="hl-id">iter</span>().<span class="hl-id">enumerate</span>() {</span>
 <span class="line">            <span class="hl-kw">let</span> <span class="hl-var">t</span> = <span class="hl-id">ts</span>[<span class="hl-id">i</span> - 1][<span class="hl-id">j</span>];</span>
-<span class="line">            <span class="hl-kw">if</span> *<span class="hl-id">c</span> == '^' &amp;&amp; <span class="hl-id">t</span> &gt; 0 {</span>
+<span class="line">            <span class="hl-kw">if</span> *<span class="hl-id">c</span> == <span class="hl-str">'^'</span> &amp;&amp; <span class="hl-id">t</span> &gt; 0 {</span>
 <span class="line">                <span class="hl-id">splits</span> += 1;</span>
 <span class="line">                <span class="hl-kw">if</span> <span class="hl-id">j</span> &gt; 0 {</span>
 <span class="line">                    <span class="hl-id">ts</span>[<span class="hl-id">i</span>][<span class="hl-id">j</span> - 1] += <span class="hl-id">t</span>;</span>
@@ -155,7 +155,7 @@ and merging joins components by adding an edge.</p>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">root_x</span> = <span class="hl-kw">self</span>.<span class="hl-id">find</span>(<span class="hl-id">x</span>);</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">root_y</span> = <span class="hl-kw">self</span>.<span class="hl-id">find</span>(<span class="hl-id">y</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> <span class="hl-id">root_x</span> != <span class="hl-id">root_y</span> {</span>
-<span class="line">            <span class="hl-kw">let</span> (<span class="hl-id">p</span>, <span class="hl-id">c</span>) = <span class="hl-kw">if</span> <span class="hl-kw">self</span>.<span class="hl-id">size</span>[<span class="hl-id">root_x</span>] &gt;= <span class="hl-kw">self</span>.<span class="hl-id">size</span>[<span class="hl-id">root_y</span>] {</span>
+<span class="line">            <span class="hl-kw">let</span> (<span class="hl-var">p</span>, <span class="hl-var">c</span>) = <span class="hl-kw">if</span> <span class="hl-kw">self</span>.<span class="hl-id">size</span>[<span class="hl-id">root_x</span>] &gt;= <span class="hl-kw">self</span>.<span class="hl-id">size</span>[<span class="hl-id">root_y</span>] {</span>
 <span class="line">                (<span class="hl-id">root_x</span>, <span class="hl-id">root_y</span>)</span>
 <span class="line">            } <span class="hl-kw">else</span> {</span>
 <span class="line">                (<span class="hl-id">root_y</span>, <span class="hl-id">root_x</span>)</span>
@@ -198,12 +198,12 @@ and sorting them by distance.</p>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">sorted_edges</span>(<span class="hl-var">boxes</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">Vec</span>&lt;(<span class="hl-id">Dist</span>, <span class="hl-id">Node</span>, <span class="hl-id">Node</span>)&gt; {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">boxes</span>.<span class="hl-id">len</span>();</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">edges</span> = <span class="hl-id">vec</span>![];</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">j</span> <span class="hl-kw">in</span> <span class="hl-id">i</span> + 1..<span class="hl-id">n</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">j</span> <span class="hl-kw">in</span> <span class="hl-id">i</span> + 1..<span class="hl-id">n</span> {</span>
 <span class="line">            <span class="hl-id">edges</span>.<span class="hl-id">push</span>((<span class="hl-id">dist2</span>(&amp;<span class="hl-id">boxes</span>[<span class="hl-id">i</span>], &amp;<span class="hl-id">boxes</span>[<span class="hl-id">j</span>]), <span class="hl-id">i</span>, <span class="hl-id">j</span>))</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
-<span class="line">    <span class="hl-id">edges</span>.<span class="hl-id">sort_by_key</span>(|<span class="hl-id">e</span>| <span class="hl-id">e</span>.0);</span>
+<span class="line">    <span class="hl-id">edges</span>.<span class="hl-id">sort_by_key</span>(|<span class="hl-var">e</span>| <span class="hl-id">e</span>.0);</span>
 <span class="line">    <span class="hl-id">edges</span></span>
 <span class="line">}</span>
 </code></pre></div>
@@ -217,14 +217,14 @@ because union-find already tracks all the information we need.</p>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">boxes</span>.<span class="hl-id">len</span>();</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">uf</span> = <span class="hl-id">UnionFind</span>::<span class="hl-id">new</span>(<span class="hl-id">n</span>);</span>
 <span class="line"></span>
-<span class="line">    <span class="hl-kw">for</span> (<span class="hl-id">_</span>, <span class="hl-id">i</span>, <span class="hl-id">j</span>) <span class="hl-kw">in</span> &amp;<span class="hl-id">edges</span>[0..<span class="hl-id">top_k</span>] {</span>
+<span class="line">    <span class="hl-kw">for</span> (_, <span class="hl-id">i</span>, <span class="hl-id">j</span>) <span class="hl-kw">in</span> &amp;<span class="hl-id">edges</span>[0..<span class="hl-id">top_k</span>] {</span>
 <span class="line">        <span class="hl-id">uf</span>.<span class="hl-id">union</span>(*<span class="hl-id">i</span>, *<span class="hl-id">j</span>);</span>
 <span class="line">    }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">sizes</span>: <span class="hl-id">Vec</span>&lt;<span class="hl-id">_</span>&gt; = (0..<span class="hl-id">n</span>)</span>
-<span class="line">        .<span class="hl-id">filter_map</span>(|<span class="hl-id">i</span>| (<span class="hl-id">i</span> == <span class="hl-id">uf</span>.<span class="hl-id">find</span>(<span class="hl-id">i</span>)).<span class="hl-id">then_some</span>(<span class="hl-id">uf</span>.<span class="hl-id">size</span>(<span class="hl-id">i</span>)))</span>
+<span class="line">        .<span class="hl-id">filter_map</span>(|<span class="hl-var">i</span>| (<span class="hl-id">i</span> == <span class="hl-id">uf</span>.<span class="hl-id">find</span>(<span class="hl-id">i</span>)).<span class="hl-id">then_some</span>(<span class="hl-id">uf</span>.<span class="hl-id">size</span>(<span class="hl-id">i</span>)))</span>
 <span class="line">        .<span class="hl-id">collect</span>();</span>
-<span class="line">    <span class="hl-id">sizes</span>.<span class="hl-id">sort_by</span>(|<span class="hl-id">a</span>, <span class="hl-id">b</span>| <span class="hl-id">b</span>.<span class="hl-id">cmp</span>(<span class="hl-id">a</span>));</span>
+<span class="line">    <span class="hl-id">sizes</span>.<span class="hl-id">sort_by</span>(|<span class="hl-var">a</span>, <span class="hl-var">b</span>| <span class="hl-id">b</span>.<span class="hl-id">cmp</span>(<span class="hl-id">a</span>));</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-id">sizes</span>[0..3].<span class="hl-id">iter</span>().<span class="hl-id">product</span>::&lt;<span class="hl-id">usize</span>&gt;()</span>
 <span class="line">}</span>
@@ -235,7 +235,7 @@ Union-find makes this trivial.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">part2</span>(<span class="hl-var">boxes</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">i64</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">uf</span> = <span class="hl-id">UnionFind</span>::<span class="hl-id">new</span>(<span class="hl-id">boxes</span>.<span class="hl-id">len</span>());</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">edges</span> = <span class="hl-id">sorted_edges</span>(<span class="hl-id">boxes</span>);</span>
-<span class="line">    <span class="hl-kw">for</span> (<span class="hl-id">_</span>, <span class="hl-id">i</span>, <span class="hl-id">j</span>) <span class="hl-kw">in</span> &amp;<span class="hl-id">edges</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> (_, <span class="hl-id">i</span>, <span class="hl-id">j</span>) <span class="hl-kw">in</span> &amp;<span class="hl-id">edges</span> {</span>
 <span class="line">        <span class="hl-id">uf</span>.<span class="hl-id">union</span>(*<span class="hl-id">i</span>, *<span class="hl-id">j</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> <span class="hl-id">uf</span>.<span class="hl-id">tree_count</span>() == 1 {</span>
 <span class="line">            <span class="hl-kw">return</span> <span class="hl-id">boxes</span>[*<span class="hl-id">i</span>].0 * <span class="hl-id">boxes</span>[*<span class="hl-id">j</span>].0;</span>
@@ -272,13 +272,13 @@ the predicate checks whether the polygon contains the rectangle.</p>
 <span class="line">) -&gt; <span class="hl-id">i64</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">coords</span>.<span class="hl-id">len</span>();</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">max_area</span> = 0;</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">j</span> <span class="hl-kw">in</span> (<span class="hl-id">i</span> + 1)..<span class="hl-id">n</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">j</span> <span class="hl-kw">in</span> (<span class="hl-id">i</span> + 1)..<span class="hl-id">n</span> {</span>
 <span class="line">            <span class="hl-kw">if</span> !<span class="hl-id">p</span>(<span class="hl-id">i</span>, <span class="hl-id">j</span>, <span class="hl-id">coords</span>) {</span>
 <span class="line">                <span class="hl-kw">continue</span>;</span>
 <span class="line">            }</span>
-<span class="line">            <span class="hl-kw">let</span> (<span class="hl-id">x1</span>, <span class="hl-id">y1</span>) = <span class="hl-id">coords</span>[<span class="hl-id">i</span>];</span>
-<span class="line">            <span class="hl-kw">let</span> (<span class="hl-id">x2</span>, <span class="hl-id">y2</span>) = <span class="hl-id">coords</span>[<span class="hl-id">j</span>];</span>
+<span class="line">            <span class="hl-kw">let</span> (<span class="hl-var">x1</span>, <span class="hl-var">y1</span>) = <span class="hl-id">coords</span>[<span class="hl-id">i</span>];</span>
+<span class="line">            <span class="hl-kw">let</span> (<span class="hl-var">x2</span>, <span class="hl-var">y2</span>) = <span class="hl-id">coords</span>[<span class="hl-id">j</span>];</span>
 <span class="line">            <span class="hl-kw">let</span> <span class="hl-var">area</span> = ((<span class="hl-id">x2</span> - <span class="hl-id">x1</span>).<span class="hl-id">abs</span>() + 1) * ((<span class="hl-id">y2</span> - <span class="hl-id">y1</span>).<span class="hl-id">abs</span>() + 1);</span>
 <span class="line">            <span class="hl-id">max_area</span> = <span class="hl-id">max_area</span>.<span class="hl-id">max</span>(<span class="hl-id">area</span>);</span>
 <span class="line">        }</span>
@@ -296,8 +296,8 @@ We must verify two conditions:
 </li><li data-num-glyph="②">None of the rectangle’s edges cross any polygon edge.
 </li></ol>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">rect_in_polygon</span>(<span class="hl-var">a</span>: <span class="hl-id">usize</span>, <span class="hl-var">b</span>: <span class="hl-id">usize</span>, <span class="hl-var">coords</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">bool</span> {</span>
-<span class="line">    <span class="hl-kw">let</span> (<span class="hl-id">x1</span>, <span class="hl-id">y1</span>) = <span class="hl-id">coords</span>[<span class="hl-id">a</span>];</span>
-<span class="line">    <span class="hl-kw">let</span> (<span class="hl-id">x2</span>, <span class="hl-id">y2</span>) = <span class="hl-id">coords</span>[<span class="hl-id">b</span>];</span>
+<span class="line">    <span class="hl-kw">let</span> (<span class="hl-var">x1</span>, <span class="hl-var">y1</span>) = <span class="hl-id">coords</span>[<span class="hl-id">a</span>];</span>
+<span class="line">    <span class="hl-kw">let</span> (<span class="hl-var">x2</span>, <span class="hl-var">y2</span>) = <span class="hl-id">coords</span>[<span class="hl-id">b</span>];</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">c</span> = (<span class="hl-id">x1</span>, <span class="hl-id">y2</span>);</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">d</span> = (<span class="hl-id">x2</span>, <span class="hl-id">y1</span>);</span>
 <span class="line">    <span class="hl-id">point_in_polygon</span>(<span class="hl-id">c</span>, <span class="hl-id">coords</span>)</span>
@@ -322,10 +322,10 @@ the point lies within the polygon.</p>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">point_in_polygon</span>(<span class="hl-var">p</span>: <span class="hl-id">Point</span>, <span class="hl-var">vertices</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">bool</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">inside</span> = <span class="hl-kw">false</span>;</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">vertices</span>.<span class="hl-id">len</span>();</span>
-<span class="line">    <span class="hl-kw">let</span> (<span class="hl-id">x</span>, <span class="hl-id">y</span>) = <span class="hl-id">p</span>;</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
-<span class="line">        <span class="hl-kw">let</span> (<span class="hl-id">x1</span>, <span class="hl-id">y1</span>) = <span class="hl-id">vertices</span>[<span class="hl-id">i</span>];</span>
-<span class="line">        <span class="hl-kw">let</span> (<span class="hl-id">_</span>,  <span class="hl-id">y2</span>) = <span class="hl-id">vertices</span>[(<span class="hl-id">i</span> + 1) % <span class="hl-id">n</span>];</span>
+<span class="line">    <span class="hl-kw">let</span> (<span class="hl-var">x</span>, <span class="hl-var">y</span>) = <span class="hl-id">p</span>;</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
+<span class="line">        <span class="hl-kw">let</span> (<span class="hl-var">x1</span>, <span class="hl-var">y1</span>) = <span class="hl-id">vertices</span>[<span class="hl-id">i</span>];</span>
+<span class="line">        <span class="hl-kw">let</span> (_,  <span class="hl-var">y2</span>) = <span class="hl-id">vertices</span>[(<span class="hl-id">i</span> + 1) % <span class="hl-id">n</span>];</span>
 <span class="line">        <span class="hl-kw">if</span> (<span class="hl-id">y</span> &lt; <span class="hl-id">y1</span>) != (<span class="hl-id">y</span> &lt; <span class="hl-id">y2</span>) &amp;&amp; <span class="hl-id">x1</span> &gt;= <span class="hl-id">x</span> {</span>
 <span class="line">            <span class="hl-id">inside</span> = !<span class="hl-id">inside</span>;</span>
 <span class="line">        }</span>
@@ -368,7 +368,7 @@ Note that the lines must <em>cross</em>, not just <em>touch</em>
 <span class="line"><span class="hl-comment">/// Checks whether line a-b crosses any of the polygon edges.</span></span>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">line_crosses_polygon</span>(<span class="hl-var">a</span>: <span class="hl-id">Point</span>, <span class="hl-var">b</span>: <span class="hl-id">Point</span>, <span class="hl-var">vertices</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">bool</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">vertices</span>.<span class="hl-id">len</span>();</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">c</span> = <span class="hl-id">vertices</span>[<span class="hl-id">i</span>];</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">d</span> = <span class="hl-id">vertices</span>[(<span class="hl-id">i</span> + 1) % <span class="hl-id">n</span>];</span>
 <span class="line">        <span class="hl-kw">if</span> <span class="hl-id">lines_cross</span>(<span class="hl-id">a</span>, <span class="hl-id">b</span>, <span class="hl-id">c</span>, <span class="hl-id">d</span>) {</span>
@@ -408,8 +408,8 @@ I represent vectors as 64-bit integers.</p>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">start</span> = 0;</span>
 <span class="line">    <span class="hl-id">visited</span>.<span class="hl-id">insert</span>(<span class="hl-id">start</span>);</span>
 <span class="line">    <span class="hl-id">q</span>.<span class="hl-id">push_back</span>((<span class="hl-id">start</span>, 0));</span>
-<span class="line">    <span class="hl-kw">while</span> <span class="hl-kw">let</span> <span class="hl-var">Some</span>((<span class="hl-id">v</span>, <span class="hl-id">dist</span>)) = <span class="hl-id">q</span>.<span class="hl-id">pop_front</span>() {</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">b</span> <span class="hl-kw">in</span> <span class="hl-id">buttons</span> {</span>
+<span class="line">    <span class="hl-kw">while</span> <span class="hl-kw">let</span> <span class="hl-id">Some</span>((<span class="hl-id">v</span>, <span class="hl-id">dist</span>)) = <span class="hl-id">q</span>.<span class="hl-id">pop_front</span>() {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">b</span> <span class="hl-kw">in</span> <span class="hl-id">buttons</span> {</span>
 <span class="line">            <span class="hl-kw">let</span> <span class="hl-var">s</span> = <span class="hl-id">v</span> ^ *<span class="hl-id">b</span>;</span>
 <span class="line">            <span class="hl-kw">if</span> <span class="hl-id">visited</span>.<span class="hl-id">contains</span>(&amp;<span class="hl-id">s</span>) {</span>
 <span class="line">                <span class="hl-kw">continue</span>;</span>
@@ -447,14 +447,14 @@ and my code worked on the first try.</p>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">// Define the k_i variables.</span></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">vars</span> = <span class="hl-id">vec</span>![];</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">buttons</span>.<span class="hl-id">len</span>() {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">buttons</span>.<span class="hl-id">len</span>() {</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">k_i</span> = <span class="hl-id">Int</span>::<span class="hl-id">fresh_const</span>(<span class="hl-id">format</span>!(<span class="hl-str">&quot;k_{}&quot;</span>, <span class="hl-id">i</span>).<span class="hl-id">as_str</span>());</span>
 <span class="line">        <span class="hl-id">opt</span>.<span class="hl-id">assert</span>(&amp;<span class="hl-id">k_i</span>.<span class="hl-id">ge</span>(0));</span>
 <span class="line">        <span class="hl-id">vars</span>.<span class="hl-id">push</span>(<span class="hl-id">k_i</span>);</span>
 <span class="line">    }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">// Define a constraint for every dimension.</span></span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">ndims</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">ndims</span> {</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">vals</span> = <span class="hl-id">vec</span>![];</span>
 <span class="line">        <span class="hl-kw">for</span> (<span class="hl-id">i</span>, <span class="hl-id">b</span>) <span class="hl-kw">in</span> <span class="hl-id">buttons</span>.<span class="hl-id">iter</span>().<span class="hl-id">enumerate</span>() {</span>
 <span class="line">            <span class="hl-kw">if</span> *<span class="hl-id">b</span> &amp; (1 &lt;&lt; <span class="hl-id">d</span>) &gt; 0 {</span>
@@ -471,7 +471,7 @@ and my code worked on the first try.</p>
 <span class="line">    <span class="hl-kw">match</span> <span class="hl-id">opt</span>.<span class="hl-id">check</span>(&amp;[]) {</span>
 <span class="line">        <span class="hl-id">SatResult</span>::<span class="hl-id">Sat</span> =&gt; {</span>
 <span class="line">            <span class="hl-kw">let</span> <span class="hl-var">model</span> = <span class="hl-id">opt</span>.<span class="hl-id">get_model</span>().<span class="hl-id">unwrap</span>();</span>
-<span class="line">            <span class="hl-kw">for</span> <span class="hl-id">v</span> <span class="hl-kw">in</span> <span class="hl-id">vars</span>.<span class="hl-id">iter</span>() {</span>
+<span class="line">            <span class="hl-kw">for</span> <span class="hl-var">v</span> <span class="hl-kw">in</span> <span class="hl-id">vars</span>.<span class="hl-id">iter</span>() {</span>
 <span class="line">                <span class="hl-kw">let</span> <span class="hl-var">val</span> = <span class="hl-id">model</span></span>
 <span class="line">                    .<span class="hl-id">get_const_interp</span>(<span class="hl-id">v</span>)</span>
 <span class="line">                    .<span class="hl-id">unwrap</span>()</span>
@@ -480,7 +480,7 @@ and my code worked on the first try.</p>
 <span class="line">                <span class="hl-id">result</span> += <span class="hl-id">val</span> <span class="hl-kw">as</span> <span class="hl-id">usize</span>;</span>
 <span class="line">            }</span>
 <span class="line">        }</span>
-<span class="line">        <span class="hl-id">_</span> =&gt; {</span>
+<span class="line">        _ =&gt; {</span>
 <span class="line">            <span class="hl-id">panic</span>!(<span class="hl-str">&quot;No solution found.&quot;</span>);</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
@@ -539,13 +539,13 @@ we precompute parity groups and consult them at every recursion level.</p>
 <span class="line">    <span class="hl-id">assert</span>!(<span class="hl-id">n</span> &lt;= 64);</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">groups</span> = <span class="hl-id">ParityGroups</span>::<span class="hl-id">new</span>();</span>
 <span class="line">    <span class="hl-comment">// Use a 64-bit integer to represent subsets.</span></span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">mask</span> <span class="hl-kw">in</span> 0..(1 &lt;&lt; <span class="hl-id">ndims</span>) {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">mask</span> <span class="hl-kw">in</span> 0..(1 &lt;&lt; <span class="hl-id">ndims</span>) {</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">parity_bits</span> = 0;</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">n</span> {</span>
 <span class="line">            <span class="hl-kw">if</span> <span class="hl-id">mask</span> &amp; (1 &lt;&lt; <span class="hl-id">i</span>) == 0 {</span>
 <span class="line">                <span class="hl-kw">continue</span>;</span>
 <span class="line">            }</span>
-<span class="line">            <span class="hl-kw">for</span> <span class="hl-id">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">ndims</span> {</span>
+<span class="line">            <span class="hl-kw">for</span> <span class="hl-var">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">ndims</span> {</span>
 <span class="line">                <span class="hl-kw">if</span> <span class="hl-id">buttons</span>[<span class="hl-id">i</span>] &amp; (1 &lt;&lt; <span class="hl-id">d</span>) &gt; 0 {</span>
 <span class="line">                    <span class="hl-id">parity_bits</span> ^= 1 &lt;&lt; <span class="hl-id">d</span>;</span>
 <span class="line">                }</span>
@@ -566,26 +566,26 @@ we precompute parity groups and consult them at every recursion level.</p>
 <span class="line">    }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">// Compute parity vector of the target.</span></span>
-<span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">parity</span> = 0<span class="hl-id">u64</span>;</span>
+<span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">parity</span> = 0u64;</span>
 <span class="line">    <span class="hl-kw">for</span> (<span class="hl-id">d</span>, <span class="hl-id">t_d</span>) <span class="hl-kw">in</span> <span class="hl-id">target</span>.<span class="hl-id">iter</span>().<span class="hl-id">enumerate</span>() {</span>
 <span class="line">        <span class="hl-kw">if</span> <span class="hl-id">t_d</span> &amp; 1 &gt; 0 {</span>
-<span class="line">            <span class="hl-id">parity</span> |= 1<span class="hl-id">u64</span> &lt;&lt; <span class="hl-id">d</span>;</span>
+<span class="line">            <span class="hl-id">parity</span> |= 1u64 &lt;&lt; <span class="hl-id">d</span>;</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">best</span>: <span class="hl-id">Option</span>&lt;<span class="hl-id">usize</span>&gt; = <span class="hl-id">None</span>;</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">// Loop over subsets that give the desired parity.</span></span>
-<span class="line">    '<span class="hl-id">outer</span>: <span class="hl-kw">for</span> <span class="hl-id">subset</span> <span class="hl-kw">in</span> <span class="hl-id">groups</span>.<span class="hl-id">get</span>(&amp;<span class="hl-id">parity</span>)? {</span>
+<span class="line">    '<span class="hl-id">outer</span>: <span class="hl-kw">for</span> <span class="hl-var">subset</span> <span class="hl-kw">in</span> <span class="hl-id">groups</span>.<span class="hl-id">get</span>(&amp;<span class="hl-id">parity</span>)? {</span>
 <span class="line">        <span class="hl-comment">// Compute the arguments for a smaller problem.</span></span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">new_target</span> = <span class="hl-id">target</span>.<span class="hl-id">to_vec</span>();</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">presses</span> = 0;</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">buttons</span>.<span class="hl-id">len</span>() {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">i</span> <span class="hl-kw">in</span> 0..<span class="hl-id">buttons</span>.<span class="hl-id">len</span>() {</span>
 <span class="line">            <span class="hl-kw">if</span> <span class="hl-id">subset</span> &amp; (1 &lt;&lt; <span class="hl-id">i</span>) == 0 {</span>
 <span class="line">                <span class="hl-kw">continue</span>;</span>
 <span class="line">            }</span>
 <span class="line">            <span class="hl-id">presses</span> += 1;</span>
-<span class="line">            <span class="hl-kw">for</span> <span class="hl-id">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">target</span>.<span class="hl-id">len</span>() {</span>
+<span class="line">            <span class="hl-kw">for</span> <span class="hl-var">d</span> <span class="hl-kw">in</span> 0..<span class="hl-id">target</span>.<span class="hl-id">len</span>() {</span>
 <span class="line">                <span class="hl-kw">if</span> <span class="hl-id">buttons</span>[<span class="hl-id">i</span>] &amp; (1 &lt;&lt; <span class="hl-id">d</span>) &gt; 0 {</span>
 <span class="line">                    <span class="hl-kw">if</span> <span class="hl-id">new_target</span>[<span class="hl-id">d</span>] == 0 {</span>
 <span class="line">                        <span class="hl-kw">continue</span> '<span class="hl-id">outer</span>;</span>
@@ -594,15 +594,15 @@ we precompute parity groups and consult them at every recursion level.</p>
 <span class="line">                }</span>
 <span class="line">            }</span>
 <span class="line">        }</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">v</span> <span class="hl-kw">in</span> <span class="hl-id">new_target</span>.<span class="hl-id">iter_mut</span>() {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">v</span> <span class="hl-kw">in</span> <span class="hl-id">new_target</span>.<span class="hl-id">iter_mut</span>() {</span>
 <span class="line">            <span class="hl-id">assert_eq</span>!(*<span class="hl-id">v</span> % 2, 0);</span>
 <span class="line">            *<span class="hl-id">v</span> /= 2;</span>
 <span class="line">        }</span>
 <span class="line"></span>
 <span class="line">        <span class="hl-comment">// Solve the smaller problem recursively.</span></span>
-<span class="line">        <span class="hl-kw">if</span> <span class="hl-kw">let</span> <span class="hl-var">Some</span>(<span class="hl-id">x</span>) = <span class="hl-id">joltage_min_presses</span>(<span class="hl-id">groups</span>, <span class="hl-id">buttons</span>, &amp;<span class="hl-id">new_target</span>) {</span>
+<span class="line">        <span class="hl-kw">if</span> <span class="hl-kw">let</span> <span class="hl-id">Some</span>(<span class="hl-id">x</span>) = <span class="hl-id">joltage_min_presses</span>(<span class="hl-id">groups</span>, <span class="hl-id">buttons</span>, &amp;<span class="hl-id">new_target</span>) {</span>
 <span class="line">            <span class="hl-kw">let</span> <span class="hl-var">total</span> = <span class="hl-id">presses</span> + 2 * <span class="hl-id">x</span>;</span>
-<span class="line">            <span class="hl-id">best</span> = <span class="hl-id">Some</span>(<span class="hl-id">best</span>.<span class="hl-id">map_or</span>(<span class="hl-id">total</span>, |<span class="hl-id">v</span>| <span class="hl-id">v</span>.<span class="hl-id">min</span>(<span class="hl-id">total</span>)));</span>
+<span class="line">            <span class="hl-id">best</span> = <span class="hl-id">Some</span>(<span class="hl-id">best</span>.<span class="hl-id">map_or</span>(<span class="hl-id">total</span>, |<span class="hl-var">v</span>| <span class="hl-id">v</span>.<span class="hl-id">min</span>(<span class="hl-id">total</span>)));</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
 <span class="line">    <span class="hl-id">best</span></span>
@@ -615,7 +615,7 @@ pick the smallest subset in the target’s parity group.</p>
 <span class="line">        .<span class="hl-id">get</span>(&amp;<span class="hl-id">target</span>)</span>
 <span class="line">        .<span class="hl-id">expect</span>(<span class="hl-str">&quot;no solution found&quot;</span>)</span>
 <span class="line">        .<span class="hl-id">iter</span>()</span>
-<span class="line">        .<span class="hl-id">map</span>(|<span class="hl-id">mask</span>| <span class="hl-id">mask</span>.<span class="hl-id">count_ones</span>() <span class="hl-kw">as</span> <span class="hl-id">usize</span>)</span>
+<span class="line">        .<span class="hl-id">map</span>(|<span class="hl-var">mask</span>| <span class="hl-id">mask</span>.<span class="hl-id">count_ones</span>() <span class="hl-kw">as</span> <span class="hl-id">usize</span>)</span>
 <span class="line">        .<span class="hl-id">min</span>()</span>
 <span class="line">        .<span class="hl-id">unwrap</span>()</span>
 <span class="line">}</span>
@@ -641,7 +641,7 @@ Here, we must compute it ourselves.</p>
 <span class="line">            <span class="hl-kw">return</span>;</span>
 <span class="line">        }</span>
 <span class="line">        <span class="hl-id">visited</span>[<span class="hl-id">v</span>] = <span class="hl-kw">true</span>;</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">w</span> <span class="hl-kw">in</span> &amp;<span class="hl-id">g</span>[<span class="hl-id">v</span>] {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">w</span> <span class="hl-kw">in</span> &amp;<span class="hl-id">g</span>[<span class="hl-id">v</span>] {</span>
 <span class="line">            <span class="hl-id">go</span>(<span class="hl-id">g</span>, *<span class="hl-id">w</span>, <span class="hl-id">visited</span>, <span class="hl-id">out</span>);</span>
 <span class="line">        }</span>
 <span class="line">        <span class="hl-id">out</span>.<span class="hl-id">push</span>(<span class="hl-id">v</span>);</span>
@@ -658,8 +658,8 @@ Here, we must compute it ourselves.</p>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">count_paths</span>(<span class="hl-var">g</span>: &amp;<span class="hl-id">Graph</span>, <span class="hl-var">start</span>: <span class="hl-id">usize</span>, <span class="hl-var">end</span>: <span class="hl-id">usize</span>) -&gt; <span class="hl-id">usize</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">d</span> = <span class="hl-id">vec</span>![0; <span class="hl-id">g</span>.<span class="hl-id">len</span>()];</span>
 <span class="line">    <span class="hl-id">d</span>[<span class="hl-id">start</span>] = 1;</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">p</span> <span class="hl-kw">in</span> <span class="hl-id">toposort</span>(<span class="hl-id">g</span>, <span class="hl-id">start</span>) {</span>
-<span class="line">        <span class="hl-kw">for</span> <span class="hl-id">c</span> <span class="hl-kw">in</span> &amp;<span class="hl-id">g</span>[<span class="hl-id">p</span>] {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">p</span> <span class="hl-kw">in</span> <span class="hl-id">toposort</span>(<span class="hl-id">g</span>, <span class="hl-id">start</span>) {</span>
+<span class="line">        <span class="hl-kw">for</span> <span class="hl-var">c</span> <span class="hl-kw">in</span> &amp;<span class="hl-id">g</span>[<span class="hl-id">p</span>] {</span>
 <span class="line">            <span class="hl-id">d</span>[*<span class="hl-id">c</span>] += <span class="hl-id">d</span>[<span class="hl-id">p</span>];</span>
 <span class="line">        }</span>
 <span class="line">    }</span>
@@ -704,10 +704,10 @@ it did.
 Luckily, this guess was correct.</p>
 <p>My solution boils down to the following humble heuristic:</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">let</span> <span class="hl-var">tiles_per_shape</span>: <span class="hl-id">Vec</span>&lt;<span class="hl-id">usize</span>&gt; =</span>
-<span class="line">    <span class="hl-id">shapes</span>.<span class="hl-id">iter</span>().<span class="hl-id">map</span>(|<span class="hl-id">g</span>| <span class="hl-id">grid_count</span>(<span class="hl-id">g</span>, &amp;'#')).<span class="hl-id">collect</span>();</span>
+<span class="line">    <span class="hl-id">shapes</span>.<span class="hl-id">iter</span>().<span class="hl-id">map</span>(|<span class="hl-var">g</span>| <span class="hl-id">grid_count</span>(<span class="hl-id">g</span>, &amp;<span class="hl-str">'#'</span>)).<span class="hl-id">collect</span>();</span>
 <span class="line"></span>
-<span class="line"><span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">total</span> = 0<span class="hl-id">usize</span>;</span>
-<span class="line"><span class="hl-kw">for</span> <span class="hl-id">instance</span> <span class="hl-kw">in</span> <span class="hl-id">instances</span> {</span>
+<span class="line"><span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">total</span> = 0usize;</span>
+<span class="line"><span class="hl-kw">for</span> <span class="hl-var">instance</span> <span class="hl-kw">in</span> <span class="hl-id">instances</span> {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">tile_count</span> = <span class="hl-id">tiles_per_shape</span></span>
 <span class="line">        .<span class="hl-id">iter</span>()</span>
 <span class="line">        .<span class="hl-id">zip</span>(<span class="hl-id">instance</span>.<span class="hl-id">shape_counts</span>.<span class="hl-id">iter</span>())</span>

@@ -38,8 +38,11 @@ fn text(response: &Response) -> (u16, &str) {
 fn every_page_is_served_as_built() {
     let options = preview();
     let site = site::load(Path::new(BLOG)).unwrap();
+    // Loading the site for each page would make this the slowest test, so
+    // the pages come from the site loaded above.
+    let get_page = |target: &str| serve::get_page(&site, &options, &target.parse().unwrap());
     for page in build::pages(&site, &options) {
-        let response = get(BLOG, &format!("/{}", page.path));
+        let response = get_page(&format!("/{}", page.path));
         assert_eq!(response.status, 200, "{}", page.path);
         assert!(
             response.body == page.content.as_bytes(),
@@ -47,6 +50,15 @@ fn every_page_is_served_as_built() {
             page.path
         );
     }
+    // One highlighted article goes through the whole request path, from
+    // loading the site on.
+    let path = "posts/14-stable-structures.html";
+    let built = build::render(&site, &options, path).unwrap();
+    assert!(built.contains("hl-defun"));
+    assert!(
+        get(BLOG, &format!("/{path}")).body == built.as_bytes(),
+        "{path} differs from the built page"
+    );
     let index = get(BLOG, "/index.html").body;
     assert_eq!(get(BLOG, "/").body, index);
     assert_eq!(get(BLOG, "/?utm_source=feed").body, index);

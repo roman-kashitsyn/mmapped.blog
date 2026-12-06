@@ -249,7 +249,7 @@ Cell's contents in stable memory updates every time you change the underlying va
   The core interface of the \code{Cell} stable structure.
 }
 \begin{code}[rust]
-impl<T: \href{#storable-trait}{\code{Storable}}, M: \href{#memory}{\code{Memory}}> struct Cell<T, M> {
+impl<T: \href{#storable-trait}{\code{Storable}}, M: \href{#memory}{\code{Memory}}> Cell<T, M> {
     /// Returns the current cell value.
     /// Complexity: O(1).
     pub fn get(&self) -> Option<&T>;
@@ -289,7 +289,7 @@ This reduction is primarily helpful for vectors of primitives (e.g., \code{Stabl
   The core interface of the \code{Vec} stable structure.
 }
 \begin{code}[rust]
-impl<T: \href{#storable-types}{\code{BoundedStorable}}, Data: \href{#memory}{\code{Memory}}> struct Vec<T, Memory> {
+impl<T: \href{#storable-types}{\code{BoundedStorable}}, Data: \href{#memory}{\code{Memory}}> Vec<T, Data> {
     /// Adds a new item at the vector's back.
     /// Complexity: O(T::MAX_SIZE).
     pub fn push(&self, item: &T) -> Result<usize, GrowFailed>;
@@ -337,7 +337,7 @@ The number of instructions needed to access old and append new entries does not 
   The core interface of the \code{Log} stable structure.
 }
 \begin{code}[rust]
-impl<T, Index, Data> struct Log<T, Index, Data>
+impl<T, Index, Data> Log<T, Index, Data>
 where
   T: \href{#storable-trait}{\code{Storable}},
   Index: \href{#memory}{\code{Memory}},
@@ -394,7 +394,7 @@ The interface of stable \code{BTreeMap} will look familiar to any seasoned Rust 
   The core interface of the \code{BTreeMap} stable structure.
 }
 \begin{code}[rust]
-impl<K, V, M> struct BTreeMap<K, V, M>
+impl<K, V, M> BTreeMap<K, V, M>
 where
   K: \href{#bounded-storable-trait}{\code{BoundedStorable}} + Ord + Clone,
   V: \href{#bounded-storable-trait}{\code{BoundedStorable}},

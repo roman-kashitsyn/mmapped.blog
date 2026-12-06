@@ -32,13 +32,13 @@ In the second, it’s the additive monoid of integers representing the number of
 <p>The <code>DpMonoid</code> module signature describes the interface for types we’ll use for dynamic programming.</p>
 <div class="source-container"><pre class="source ocaml"><code><span class="line"><span class="hl-kw">module</span> <span class="hl-kw">type</span> <span class="hl-typedef">DpMonoid</span> = <span class="hl-kw">sig</span></span>
 <span class="line">  <span class="hl-kw">type</span> <span class="hl-typedef">t</span></span>
-<span class="line">  <em>(** The neutral element of the monoid. *)</em></span>
+<span class="line">  <span class="hl-comment"><em>(** The neutral element of the monoid. *)</em></span></span>
 <span class="line">  <span class="hl-kw">val</span> <span class="hl-id">identity</span> : <span class="hl-id">t</span></span>
-<span class="line">  <em>(** Combine two monoidal values. *)</em></span>
+<span class="line">  <span class="hl-comment"><em>(** Combine two monoidal values. *)</em></span></span>
 <span class="line">  <span class="hl-kw">val</span> <span class="hl-id">append</span> : <span class="hl-id">t</span> -&gt; <span class="hl-id">t</span> -&gt; <span class="hl-id">t</span></span>
-<span class="line">  <em>(** Wrap a &quot;nine&quot; on the grid at the specified location into a monoidal value. *)</em></span>
+<span class="line">  <span class="hl-comment"><em>(** Wrap a &quot;nine&quot; on the grid at the specified location into a monoidal value. *)</em></span></span>
 <span class="line">  <span class="hl-kw">val</span> <span class="hl-id">inject</span> : <span class="hl-id">int</span> -&gt; <span class="hl-id">int</span> -&gt; <span class="hl-id">t</span></span>
-<span class="line">  <em>(** Convert a monoidal value to a path score. *)</em></span>
+<span class="line">  <span class="hl-comment"><em>(** Convert a monoidal value to a path score. *)</em></span></span>
 <span class="line">  <span class="hl-kw">val</span> <span class="hl-id">project</span> : <span class="hl-id">t</span> -&gt; <span class="hl-id">int</span></span>
 <span class="line"><span class="hl-kw">end</span></span>
 </code></pre></div>
@@ -73,14 +73,14 @@ the <code>IntSet</code> monoid to compute trailhead scores and the additive inte
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-var">tmp</span> = <span class="hl-id">Arg</span>.<span class="hl-id">read_arg</span> <span class="hl-id">fname</span> <span class="hl-kw">in</span></span>
 <span class="line">  <span class="hl-id">Array</span>.<span class="hl-id">map</span> (<span class="hl-kw">fun</span> <span class="hl-id">s</span> -&gt;</span>
 <span class="line">      <span class="hl-id">String</span>.<span class="hl-id">to_seq</span> <span class="hl-id">s</span></span>
-<span class="line">      |&gt; <span class="hl-id">Seq</span>.<span class="hl-id">map</span> (<span class="hl-kw">fun</span> <span class="hl-id">c</span> -&gt; <span class="hl-id">Char</span>.<span class="hl-id">code</span> <span class="hl-id">c</span> - <span class="hl-id">Char</span>.<span class="hl-id">code</span> '0')</span>
+<span class="line">      |&gt; <span class="hl-id">Seq</span>.<span class="hl-id">map</span> (<span class="hl-kw">fun</span> <span class="hl-id">c</span> -&gt; <span class="hl-id">Char</span>.<span class="hl-id">code</span> <span class="hl-id">c</span> - <span class="hl-id">Char</span>.<span class="hl-id">code</span> <span class="hl-str">'0'</span>)</span>
 <span class="line">      |&gt; <span class="hl-id">Array</span>.<span class="hl-id">of_seq</span></span>
 <span class="line">    ) <span class="hl-id">tmp</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> () =</span>
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-var">map</span> = <span class="hl-id">read_map</span> <span class="hl-str">&quot;10-input.txt&quot;</span> <span class="hl-kw">in</span></span>
 <span class="line">  <span class="hl-id">count</span> <span class="hl-id">map</span> (<span class="hl-kw">module</span> <span class="hl-kw">struct</span></span>
-<span class="line">               <span class="hl-kw">module</span> <span class="hl-id">IntSet</span> = <span class="hl-id">Set</span>.<span class="hl-id">Make</span>(<span class="hl-id">Int</span>)</span>
+<span class="line">               <span class="hl-kw">module</span> <span class="hl-typedef">IntSet</span> = <span class="hl-id">Set</span>.<span class="hl-id">Make</span>(<span class="hl-id">Int</span>)</span>
 <span class="line">               <span class="hl-kw">type</span> <span class="hl-typedef">t</span> = <span class="hl-id">IntSet</span>.<span class="hl-id">t</span></span>
 <span class="line">               <span class="hl-kw">let</span> <span class="hl-var">identity</span> = <span class="hl-id">IntSet</span>.<span class="hl-id">empty</span></span>
 <span class="line">               <span class="hl-kw">let</span> <span class="hl-var">append</span> = <span class="hl-id">IntSet</span>.<span class="hl-id">union</span></span>
@@ -92,7 +92,7 @@ the <code>IntSet</code> monoid to compute trailhead scores and the additive inte
 <span class="line">               <span class="hl-kw">type</span> <span class="hl-typedef">t</span> = <span class="hl-id">int</span></span>
 <span class="line">               <span class="hl-kw">let</span> <span class="hl-var">identity</span> = 0</span>
 <span class="line">               <span class="hl-kw">let</span> <span class="hl-var">append</span> = (+)</span>
-<span class="line">               <span class="hl-kw">let</span> <span class="hl-defun">inject</span> <span class="hl-id">_</span> <span class="hl-id">_</span> = 1</span>
+<span class="line">               <span class="hl-kw">let</span> <span class="hl-defun">inject</span> _ _ = 1</span>
 <span class="line">               <span class="hl-kw">let</span> <span class="hl-var">project</span> = <span class="hl-id">Fun</span>.<span class="hl-id">id</span></span>
 <span class="line">             <span class="hl-kw">end</span>)</span>
 <span class="line">  |&gt; <span class="hl-id">Printf</span>.<span class="hl-id">printf</span> <span class="hl-str">&quot;%d\n&quot;</span></span>
@@ -111,7 +111,7 @@ and find an initial state of the processor that turns a given program into a <a 
 <span class="line">    <span class="hl-id">Scanf</span>.<span class="hl-id">bscanf</span> <span class="hl-id">b</span> <span class="hl-str">&quot;Register A: %d\nRegister B: %d\nRegister C: %d\n\nProgram: %s&quot;</span></span>
 <span class="line">      (<span class="hl-kw">fun</span> <span class="hl-id">a</span> <span class="hl-id">b</span> <span class="hl-id">c</span> <span class="hl-id">prg</span> -&gt;</span>
 <span class="line">        ({<span class="hl-id">a</span>=<span class="hl-id">a</span>; <span class="hl-id">b</span>=<span class="hl-id">b</span>; <span class="hl-id">c</span>=<span class="hl-id">c</span>; <span class="hl-id">p</span>=0},</span>
-<span class="line">         <span class="hl-id">prg</span> |&gt; <span class="hl-id">String</span>.<span class="hl-id">split_on_char</span> ','</span>
+<span class="line">         <span class="hl-id">prg</span> |&gt; <span class="hl-id">String</span>.<span class="hl-id">split_on_char</span> <span class="hl-str">','</span></span>
 <span class="line">         |&gt; <span class="hl-id">List</span>.<span class="hl-id">map</span> <span class="hl-id">int_of_string</span> |&gt; <span class="hl-id">Array</span>.<span class="hl-id">of_list</span>)</span>
 <span class="line">      ) <span class="hl-kw">in</span></span>
 <span class="line">  <span class="hl-id">Scanf</span>.<span class="hl-id">Scanning</span>.<span class="hl-id">close_in</span> <span class="hl-id">b</span>;</span>
@@ -122,7 +122,7 @@ and find an initial state of the processor that turns a given program into a <a 
 <span class="line">  | 4 -&gt; <span class="hl-id">cpu</span>.<span class="hl-id">a</span></span>
 <span class="line">  | 5 -&gt; <span class="hl-id">cpu</span>.<span class="hl-id">b</span></span>
 <span class="line">  | 6 -&gt; <span class="hl-id">cpu</span>.<span class="hl-id">c</span></span>
-<span class="line">  | <span class="hl-id">_</span> -&gt; <span class="hl-id">raise</span> (<span class="hl-id">Failure</span> (<span class="hl-id">Printf</span>.<span class="hl-id">sprintf</span> <span class="hl-str">&quot;bad combo value: %d&quot;</span> <span class="hl-id">b</span>))</span>
+<span class="line">  | _ -&gt; <span class="hl-id">raise</span> (<span class="hl-id">Failure</span> (<span class="hl-id">Printf</span>.<span class="hl-id">sprintf</span> <span class="hl-str">&quot;bad combo value: %d&quot;</span> <span class="hl-id">b</span>))</span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> <span class="hl-defun">step</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> =</span>
 <span class="line">  <span class="hl-kw">if</span> <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span> &lt;= <span class="hl-id">cpu</span>.<span class="hl-id">p</span> <span class="hl-kw">then</span> (<span class="hl-id">cpu</span>, <span class="hl-id">Halt</span>) <span class="hl-kw">else</span></span>
@@ -130,24 +130,24 @@ and find an initial state of the processor that turns a given program into a <a 
 <span class="line">    <span class="hl-kw">match</span> <span class="hl-id">prog</span>.(<span class="hl-id">cpu</span>.<span class="hl-id">p</span>) <span class="hl-kw">with</span></span>
 <span class="line">    | 0 -&gt; <span class="hl-kw">let</span> <span class="hl-var">r</span> = <span class="hl-id">cpu</span>.<span class="hl-id">a</span> / (<span class="hl-id">Int</span>.<span class="hl-id">shift_left</span> 1 (<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>)) <span class="hl-kw">in</span></span>
 <span class="line">           ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">a</span> = <span class="hl-id">r</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span>+2}, <span class="hl-id">Nothing</span>)</span>
-<span class="line">    | 1 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = <span class="hl-id">cpu</span>.<span class="hl-id">b</span> <span class="hl-id">lxor</span> <span class="hl-id">arg</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Nothing</span>)</span>
-<span class="line">    | 2 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = (<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>) <span class="hl-id">mod</span> 8; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Nothing</span>)</span>
+<span class="line">    | 1 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = <span class="hl-id">cpu</span>.<span class="hl-id">b</span> lxor <span class="hl-id">arg</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Nothing</span>)</span>
+<span class="line">    | 2 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = (<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>) <span class="hl-kw">mod</span> 8; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Nothing</span>)</span>
 <span class="line">    | 3 -&gt; <span class="hl-kw">if</span> <span class="hl-id">cpu</span>.<span class="hl-id">a</span> == 0 <span class="hl-kw">then</span> ({<span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">p</span>=<span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Nothing</span>)</span>
 <span class="line">           <span class="hl-kw">else</span> ({<span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">p</span> = <span class="hl-id">arg</span>}, <span class="hl-id">Nothing</span>)</span>
-<span class="line">    | 4 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = <span class="hl-id">cpu</span>.<span class="hl-id">b</span> <span class="hl-id">lxor</span> <span class="hl-id">cpu</span>.<span class="hl-id">c</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2 }, <span class="hl-id">Nothing</span>)</span>
-<span class="line">    | 5 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Just</span>((<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>) <span class="hl-id">mod</span> 8))</span>
+<span class="line">    | 4 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = <span class="hl-id">cpu</span>.<span class="hl-id">b</span> lxor <span class="hl-id">cpu</span>.<span class="hl-id">c</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2 }, <span class="hl-id">Nothing</span>)</span>
+<span class="line">    | 5 -&gt; ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span> + 2}, <span class="hl-id">Just</span>((<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>) <span class="hl-kw">mod</span> 8))</span>
 <span class="line">    | 6 -&gt; <span class="hl-kw">let</span> <span class="hl-var">r</span> = <span class="hl-id">cpu</span>.<span class="hl-id">a</span> / (<span class="hl-id">Int</span>.<span class="hl-id">shift_left</span> 1 (<span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span>)) <span class="hl-kw">in</span></span>
 <span class="line">           ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">b</span> = <span class="hl-id">r</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span>+2}, <span class="hl-id">Nothing</span>)</span>
 <span class="line">    | 7 -&gt; <span class="hl-kw">let</span> <span class="hl-var">arg</span> = <span class="hl-id">read_combo</span> <span class="hl-id">cpu</span> <span class="hl-id">arg</span> <span class="hl-kw">in</span></span>
 <span class="line">           <span class="hl-kw">let</span> <span class="hl-var">r</span> = <span class="hl-id">cpu</span>.<span class="hl-id">a</span> / (<span class="hl-id">Int</span>.<span class="hl-id">shift_left</span> 1 <span class="hl-id">arg</span>) <span class="hl-kw">in</span></span>
 <span class="line">           ({ <span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">c</span> = <span class="hl-id">r</span>; <span class="hl-id">p</span> = <span class="hl-id">cpu</span>.<span class="hl-id">p</span>+2 }, <span class="hl-id">Nothing</span>)</span>
-<span class="line">    | <span class="hl-id">_</span> -&gt; <span class="hl-id">raise</span> (<span class="hl-id">Failure</span> (<span class="hl-id">Printf</span>.<span class="hl-id">sprintf</span> <span class="hl-str">&quot;unsupported opcode %d&quot;</span> <span class="hl-id">prog</span>.(<span class="hl-id">cpu</span>.<span class="hl-id">p</span>)))</span>
+<span class="line">    | _ -&gt; <span class="hl-id">raise</span> (<span class="hl-id">Failure</span> (<span class="hl-id">Printf</span>.<span class="hl-id">sprintf</span> <span class="hl-str">&quot;unsupported opcode %d&quot;</span> <span class="hl-id">prog</span>.(<span class="hl-id">cpu</span>.<span class="hl-id">p</span>)))</span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> <span class="hl-kw">rec</span> <span class="hl-defun">run</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> <span class="hl-id">out</span> =</span>
 <span class="line">  <span class="hl-kw">match</span> <span class="hl-id">step</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> <span class="hl-kw">with</span></span>
 <span class="line">  | (<span class="hl-id">cpu</span>, <span class="hl-id">Nothing</span>) -&gt; <span class="hl-id">run</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> <span class="hl-id">out</span></span>
 <span class="line">  | (<span class="hl-id">cpu</span>, <span class="hl-id">Just</span> <span class="hl-id">v</span>) -&gt; <span class="hl-id">run</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> (<span class="hl-id">v</span> :: <span class="hl-id">out</span>)</span>
-<span class="line">  | (<span class="hl-id">_</span>, <span class="hl-id">Halt</span>) -&gt; <span class="hl-id">out</span></span>
+<span class="line">  | (_, <span class="hl-id">Halt</span>) -&gt; <span class="hl-id">out</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> () =</span>
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-var">cpu</span>, <span class="hl-var">prog</span> = <span class="hl-id">read_prog</span> <span class="hl-str">&quot;17-input.txt&quot;</span> <span class="hl-kw">in</span></span>
@@ -162,7 +162,7 @@ A brute-force search attempt didn’t produce results in a reasonable time:</p>
 <span class="line">  <span class="hl-kw">match</span> <span class="hl-id">step</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> <span class="hl-kw">with</span></span>
 <span class="line">  | (<span class="hl-id">cpu</span>, <span class="hl-id">Nothing</span>) -&gt; <span class="hl-id">quine</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> <span class="hl-id">i</span></span>
 <span class="line">  | (<span class="hl-id">cpu</span>, <span class="hl-id">Just</span> <span class="hl-id">v</span>) -&gt; <span class="hl-id">i</span> &lt; <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span> &amp;&amp; <span class="hl-id">prog</span>.(<span class="hl-id">i</span>) == <span class="hl-id">v</span> &amp;&amp; <span class="hl-id">quine</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> (<span class="hl-id">i</span>+1)</span>
-<span class="line">  | (<span class="hl-id">_</span>, <span class="hl-id">Halt</span>) -&gt; <span class="hl-id">i</span> == <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span></span>
+<span class="line">  | (_, <span class="hl-id">Halt</span>) -&gt; <span class="hl-id">i</span> == <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> <span class="hl-defun">brute_force</span> () =</span>
 <span class="line">  <span class="hl-id">Seq</span>.<span class="hl-id">ints</span> 0 |&gt; <span class="hl-id">Seq</span>.<span class="hl-id">filter</span> (<span class="hl-kw">fun</span> <span class="hl-id">v</span> -&gt; <span class="hl-id">quine</span> {<span class="hl-id">cpu</span> <span class="hl-kw">with</span> <span class="hl-id">a</span> = <span class="hl-id">v</span>} <span class="hl-id">prog</span> 0)</span>
@@ -175,7 +175,7 @@ so I wrote a little disassembler to investigate what the program does.</p>
 <span class="line">                                   | 4 -&gt; <span class="hl-id">print_string</span> <span class="hl-str">&quot;%a&quot;</span></span>
 <span class="line">                                   | 5 -&gt; <span class="hl-id">print_string</span> <span class="hl-str">&quot;%b&quot;</span></span>
 <span class="line">                                   | 6 -&gt; <span class="hl-id">print_string</span> <span class="hl-str">&quot;%c&quot;</span></span>
-<span class="line">                                   | <span class="hl-id">_</span> -&gt; () <span class="hl-kw">in</span></span>
+<span class="line">                                   | _ -&gt; () <span class="hl-kw">in</span></span>
 <span class="line">  <span class="hl-kw">for</span> <span class="hl-id">i</span> = 0 <span class="hl-kw">to</span> (<span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span>) / 2  - 1 <span class="hl-kw">do</span></span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">arg</span> = <span class="hl-id">prog</span>.(2*<span class="hl-id">i</span>+1) <span class="hl-kw">in</span></span>
 <span class="line">    <span class="hl-id">print_newline</span> ();</span>
@@ -188,7 +188,7 @@ so I wrote a little disassembler to investigate what the program does.</p>
 <span class="line">    | 5 -&gt; (<span class="hl-id">print_string</span> <span class="hl-str">&quot;out &quot;</span>; <span class="hl-id">print_combo</span> <span class="hl-id">arg</span>; <span class="hl-id">print_string</span> <span class="hl-str">&quot; mod 8&quot;</span>)</span>
 <span class="line">    | 6 -&gt; (<span class="hl-id">print_string</span> <span class="hl-str">&quot;%b &lt;- div %a 2^&quot;</span>; <span class="hl-id">print_combo</span> <span class="hl-id">arg</span>)</span>
 <span class="line">    | 7 -&gt; (<span class="hl-id">print_string</span> <span class="hl-str">&quot;%b &lt;- div %a 2^&quot;</span>; <span class="hl-id">print_combo</span> <span class="hl-id">arg</span>)</span>
-<span class="line">    | <span class="hl-id">_</span> -&gt; ()</span>
+<span class="line">    | _ -&gt; ()</span>
 <span class="line">  <span class="hl-kw">done</span>;</span>
 <span class="line">  <span class="hl-id">print_newline</span> ()</span>
 </code></pre></div>
@@ -207,9 +207,9 @@ jnz 0
 We now have an explanation for the ineffectiveness of the brute force approach: the target <code>A</code> value is around 3×16 = 48 bits long!
 The program can’t loop forever (the <code>A</code> decreases on every iteration) and, more importantly, we can construct the quine iteratively in three-bit groups.</p>
 <div class="source-container"><pre class="source ocaml"><code><span class="line"><span class="hl-kw">let</span> <span class="hl-kw">rec</span> <span class="hl-defun">first_n_eq</span> <span class="hl-id">n</span> <span class="hl-id">lhs</span> <span class="hl-id">rhs</span> = <span class="hl-kw">match</span> <span class="hl-id">n</span>, <span class="hl-id">lhs</span>, <span class="hl-id">rhs</span> <span class="hl-kw">with</span></span>
-<span class="line">  | 0, <span class="hl-id">_</span>, <span class="hl-id">_</span> -&gt; <span class="hl-kw">true</span></span>
+<span class="line">  | 0, _, _ -&gt; <span class="hl-kw">true</span></span>
 <span class="line">  | <span class="hl-id">i</span>, <span class="hl-id">x</span> :: <span class="hl-id">xs</span>, <span class="hl-id">y</span> :: <span class="hl-id">ys</span> -&gt; <span class="hl-id">x</span> == <span class="hl-id">y</span> &amp;&amp; <span class="hl-id">first_n_eq</span> (<span class="hl-id">i</span>-1) <span class="hl-id">xs</span> <span class="hl-id">ys</span></span>
-<span class="line">  | <span class="hl-id">_</span> -&gt; <span class="hl-kw">false</span></span>
+<span class="line">  | _ -&gt; <span class="hl-kw">false</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">let</span> <span class="hl-defun">find_forward</span> <span class="hl-id">cpu</span> <span class="hl-id">prog</span> =</span>
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">prog</span> <span class="hl-kw">in</span></span>
@@ -291,7 +291,7 @@ The <code>graph</code> argument describes the next keypad in the chain; the <cod
     Six nested loops look intimidating, but it’s the price we pay for two-dimensional vertices.
   </span><div class="source-container"><pre class="source ocaml"><code><span class="line"><span class="hl-kw">let</span> <span class="hl-defun">all_paths</span> <span class="hl-id">graph</span> <span class="hl-id">move_cost</span> =</span>
 <span class="line">  <span class="hl-kw">let</span> <span class="hl-var">n</span> = <span class="hl-id">Array</span>.<span class="hl-id">length</span> <span class="hl-id">graph</span>.<span class="hl-id">adj</span> <span class="hl-kw">in</span></span>
-<span class="line">  <span class="hl-kw">let</span> <span class="hl-var">d4</span> = <span class="hl-id">Array</span>.<span class="hl-id">init_matrix</span> <span class="hl-id">n</span> <span class="hl-id">dir_count</span> (<span class="hl-kw">fun</span> <span class="hl-id">_</span> <span class="hl-id">_</span> -&gt;</span>
+<span class="line">  <span class="hl-kw">let</span> <span class="hl-var">d4</span> = <span class="hl-id">Array</span>.<span class="hl-id">init_matrix</span> <span class="hl-id">n</span> <span class="hl-id">dir_count</span> (<span class="hl-kw">fun</span> _ _ -&gt;</span>
 <span class="line">               <span class="hl-id">Array</span>.<span class="hl-id">make_matrix</span> <span class="hl-id">n</span> <span class="hl-id">dir_count</span> <span class="hl-id">max_int</span></span>
 <span class="line">             ) <span class="hl-kw">in</span></span>
 <span class="line">  <span class="hl-kw">for</span> <span class="hl-id">i</span> = 0 <span class="hl-kw">to</span> <span class="hl-id">n</span>-1 <span class="hl-kw">do</span></span>

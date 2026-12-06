@@ -85,7 +85,7 @@ The plan is the list of tasks we need to execute to materialize the desired arti
 <span class="line">    <span class="hl-id">transform</span>: <span class="hl-id">Command</span>,</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line"><span class="hl-kw">struct</span> <span class="hl-typedef">BuildGraph</span>(<span class="hl-id">…</span>)</span>
+<span class="line"><span class="hl-kw">struct</span> <span class="hl-typedef">BuildGraph</span>(<span class="hl-comment">/* … */</span>);</span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">type</span> <span class="hl-typedef">BuildPlan</span> = <span class="hl-id">Vec</span>&lt;<span class="hl-id">Node</span>&gt;;</span>
 <span class="line"></span>
@@ -93,7 +93,7 @@ The plan is the list of tasks we need to execute to materialize the desired arti
 <span class="line">    <span class="hl-var">g</span>: &amp;<span class="hl-id">BuildGraph</span>,</span>
 <span class="line">    <span class="hl-var">cache</span>: &amp;<span class="hl-id">BuildCache</span>,</span>
 <span class="line">    <span class="hl-var">targets</span>: &amp;[<span class="hl-id">ArtifactId</span>],</span>
-<span class="line">) -&gt; <span class="hl-id">Result</span>&lt;<span class="hl-id">BuildPlan</span>, <span class="hl-id">BuildError</span>&gt; { <span class="hl-id">…</span> }</span>
+<span class="line">) -&gt; <span class="hl-id">Result</span>&lt;<span class="hl-id">BuildPlan</span>, <span class="hl-id">BuildError</span>&gt; { <span class="hl-comment">/* … */</span> }</span>
 </code></pre></div>
 <p>The most straightforward execution function would go over the tasks in the plan and execute them sequentially.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">run_build_sequentially</span>(</span>
@@ -101,7 +101,7 @@ The plan is the list of tasks we need to execute to materialize the desired arti
 <span class="line">    <span class="hl-var">cache</span>: &amp;<span class="hl-id">BuildCache</span>,</span>
 <span class="line">    <span class="hl-var">sandbox</span>: &amp;<span class="hl-id">Sandbox</span>,</span>
 <span class="line">) -&gt; <span class="hl-id">Result</span>&lt;(), <span class="hl-id">BuildError</span>&gt; {</span>
-<span class="line">    <span class="hl-kw">for</span> <span class="hl-id">node</span> <span class="hl-kw">in</span> <span class="hl-id">plan</span> {</span>
+<span class="line">    <span class="hl-kw">for</span> <span class="hl-var">node</span> <span class="hl-kw">in</span> <span class="hl-id">plan</span> {</span>
 <span class="line">        <span class="hl-id">sandbox</span>.<span class="hl-id">execute</span>(<span class="hl-id">node</span>, <span class="hl-id">cache</span>)?;</span>
 <span class="line">    }</span>
 <span class="line">    <span class="hl-id">Ok</span>(())</span>
@@ -124,14 +124,14 @@ So we introduce a state machine that keeps track of unfinished work and adjusts 
 <span class="line"></span>
 <span class="line"><span class="hl-kw">impl</span> <span class="hl-id">ExecutionState</span> {</span>
 <span class="line">    <span class="hl-comment">/// Returns the first action to take.</span></span>
-<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">init</span>(&amp;<span class="hl-kw">self</span>) -&gt; <span class="hl-id">Action</span> { <span class="hl-id">…</span> }</span>
+<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">init</span>(&amp;<span class="hl-kw">self</span>) -&gt; <span class="hl-id">Action</span> { <span class="hl-comment">/* … */</span> }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">/// Indicates that the task corresponding to the node is in progress.</span></span>
-<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">started</span>(&amp;<span class="hl-kw">mut</span> <span class="hl-kw">self</span>, <span class="hl-var">node</span>: <span class="hl-id">NodeId</span>) { <span class="hl-id">…</span> }</span>
+<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">started</span>(&amp;<span class="hl-kw">mut</span> <span class="hl-kw">self</span>, <span class="hl-var">node</span>: <span class="hl-id">NodeId</span>) { <span class="hl-comment">/* … */</span> }</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">/// Indicates that the task corresponding to the node has been completed.</span></span>
 <span class="line">    <span class="hl-comment">/// Returns the next action to take.</span></span>
-<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">completed</span>(&amp;<span class="hl-kw">mut</span> <span class="hl-kw">self</span>, <span class="hl-var">node</span>: <span class="hl-id">NodeId</span>) -&gt; <span class="hl-id">Action</span> { <span class="hl-id">…</span> }</span>
+<span class="line">    <span class="hl-kw">fn</span> <span class="hl-defun">completed</span>(&amp;<span class="hl-kw">mut</span> <span class="hl-kw">self</span>, <span class="hl-var">node</span>: <span class="hl-id">NodeId</span>) -&gt; <span class="hl-id">Action</span> { <span class="hl-comment">/* … */</span> }</span>
 <span class="line">}</span>
 </code></pre></div>
 <p>The <code>run_build</code> function is the driver loop that spawns processes and feeds their results to the state machine, which either outputs more tasks or reports that the build has finished.</p>
@@ -139,7 +139,7 @@ So we introduce a state machine that keeps track of unfinished work and adjusts 
 <span class="line">    <span class="hl-var">cache</span>: &amp;<span class="hl-id">BuildCache</span>,</span>
 <span class="line">    <span class="hl-var">sandbox</span>: &amp;<span class="hl-id">Sandbox</span>,</span>
 <span class="line">    <span class="hl-var">state</span>: <span class="hl-id">ExecutionState</span>,</span>
-<span class="line">) -&gt; <span class="hl-id">Result</span>&lt;(), <span class="hl-id">BuildError</span>&gt; { <span class="hl-id">…</span> }</span>
+<span class="line">) -&gt; <span class="hl-id">Result</span>&lt;(), <span class="hl-id">BuildError</span>&gt; { <span class="hl-comment">/* … */</span> }</span>
 </code></pre></div>
 <p>This design splits a hard problem into smaller pieces that are easy to understand.
 The most algorithm-heavy portions (planning and execution control) do not require any I/O and are easy to test.

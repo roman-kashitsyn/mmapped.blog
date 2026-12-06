@@ -19,23 +19,23 @@ The following example demonstrates how to apply the algorithm to delta-compress 
 <figure><label class="margin-toggle" for="mn-diff-posings">⊕</label><input type="checkbox" id="mn-diff-posings" class="margin-toggle"><span class="marginnote">
   Delta-compressing a posting list using the <code>std::adjacent_difference</code> algorithm.
   The compressed version might require less memory when encoded using <a href="https://en.wikipedia.org/wiki/Variable-length_quantity">variable-length integers</a>.
-</span><div class="source-container"><pre class="source good cpp"><code><span class="line">#include &lt;iostream&gt;</span>
-<span class="line">#include &lt;numeric&gt;</span>
-<span class="line">#include &lt;vector&gt;</span>
+</span><div class="source-container"><pre class="source good cpp"><code><span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;iostream&gt;</span></span>
+<span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;numeric&gt;</span></span>
+<span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;vector&gt;</span></span>
 <span class="line"></span>
-<span class="line">// prints:</span>
-<span class="line">// 12586 426 548 110 566</span>
-<span class="line">int main() {</span>
-<span class="line">    // Sorted list of documents containing a word.</span>
-<span class="line">    std::vector&lt;int&gt; postings{{12586, 13012, 13560, 13670, 14236}};</span>
-<span class="line">    std::vector&lt;int&gt; compressed(postings.size());</span>
-<span class="line">    std::adjacent_difference(</span>
-<span class="line">        postings.cbegin(),</span>
-<span class="line">        postings.cend(),</span>
-<span class="line">        compressed.begin()</span>
+<span class="line"><span class="hl-comment">// prints:</span></span>
+<span class="line"><span class="hl-comment">// 12586 426 548 110 566</span></span>
+<span class="line"><span class="hl-kw">int</span> <span class="hl-defun">main</span>() {</span>
+<span class="line">    <span class="hl-comment">// Sorted list of documents containing a word.</span></span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">vector</span>&lt;<span class="hl-kw">int</span>&gt; <span class="hl-var">postings</span>{{12586, 13012, 13560, 13670, 14236}};</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">vector</span>&lt;<span class="hl-kw">int</span>&gt; <span class="hl-var">compressed</span>(<span class="hl-id">postings</span>.<span class="hl-id">size</span>());</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">adjacent_difference</span>(</span>
+<span class="line">        <span class="hl-id">postings</span>.<span class="hl-id">cbegin</span>(),</span>
+<span class="line">        <span class="hl-id">postings</span>.<span class="hl-id">cend</span>(),</span>
+<span class="line">        <span class="hl-id">compressed</span>.<span class="hl-id">begin</span>()</span>
 <span class="line">    );</span>
-<span class="line">    for (auto n : compressed) std::cout &lt;&lt; n &lt;&lt; &quot; &quot;;</span>
-<span class="line">    std::cout &lt;&lt; std::endl;</span>
+<span class="line">    <span class="hl-kw">for</span> (<span class="hl-kw">auto</span> <span class="hl-id">n</span> : <span class="hl-id">compressed</span>) <span class="hl-id">std</span>::<span class="hl-id">cout</span> &lt;&lt; <span class="hl-id">n</span> &lt;&lt; <span class="hl-str">&quot; &quot;</span>;</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">cout</span> &lt;&lt; <span class="hl-id">std</span>::<span class="hl-id">endl</span>;</span>
 <span class="line">}</span>
 </code></pre></div>
 </figure>
@@ -46,23 +46,23 @@ and subtracting two unsigned integers might require a signed integer.
 The following example illustrates this limitation: the code attempts to compute durations between timestamps in a container, but the compiler rejects it.</p>
 <figure><label class="margin-toggle" for="mn-diff-timestamps">⊕</label><input type="checkbox" id="mn-diff-timestamps" class="margin-toggle"><span class="marginnote">
   Attempting to compute <code>std::adjacent_difference</code> over a vector of timestamps leads to a compiler error.
-</span><div class="source-container"><pre class="source bad cpp"><code><span class="line">#include &lt;chrono&gt;</span>
-<span class="line">#include &lt;numeric&gt;</span>
-<span class="line">#include &lt;vector&gt;</span>
+</span><div class="source-container"><pre class="source bad cpp"><code><span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;chrono&gt;</span></span>
+<span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;numeric&gt;</span></span>
+<span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;vector&gt;</span></span>
 <span class="line"></span>
-<span class="line">int main() {</span>
-<span class="line">    using clock = std::chrono::steady_clock;</span>
-<span class="line">    auto start = clock::now();</span>
-<span class="line">    std::vector&lt;clock::time_point&gt; timestamps{</span>
-<span class="line">        start,</span>
-<span class="line">        start + std::chrono::seconds(5),</span>
-<span class="line">        start + std::chrono::seconds(15)</span>
+<span class="line"><span class="hl-kw">int</span> <span class="hl-defun">main</span>() {</span>
+<span class="line">    <span class="hl-kw">using</span> <span class="hl-id">clock</span> = <span class="hl-id">std</span>::<span class="hl-id">chrono</span>::<span class="hl-id">steady_clock</span>;</span>
+<span class="line">    <span class="hl-kw">auto</span> <span class="hl-var">start</span> = <span class="hl-id">clock</span>::<span class="hl-id">now</span>();</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">vector</span>&lt;<span class="hl-id">clock</span>::<span class="hl-id">time_point</span>&gt; <span class="hl-var">timestamps</span>{</span>
+<span class="line">        <span class="hl-id">start</span>,</span>
+<span class="line">        <span class="hl-id">start</span> + <span class="hl-id">std</span>::<span class="hl-id">chrono</span>::<span class="hl-id">seconds</span>(5),</span>
+<span class="line">        <span class="hl-id">start</span> + <span class="hl-id">std</span>::<span class="hl-id">chrono</span>::<span class="hl-id">seconds</span>(15)</span>
 <span class="line">    };</span>
-<span class="line">    std::vector&lt;clock::duration&gt; durations;</span>
-<span class="line">    std::adjacent_difference(</span>
-<span class="line">        timestamps.cbegin(),</span>
-<span class="line">        timestamps.cend(),</span>
-<span class="line">        std::back_inserter(durations)</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">vector</span>&lt;<span class="hl-id">clock</span>::<span class="hl-id">duration</span>&gt; <span class="hl-var">durations</span>;</span>
+<span class="line">    <span class="hl-id">std</span>::<span class="hl-id">adjacent_difference</span>(</span>
+<span class="line">        <span class="hl-id">timestamps</span>.<span class="hl-id">cbegin</span>(),</span>
+<span class="line">        <span class="hl-id">timestamps</span>.<span class="hl-id">cend</span>(),</span>
+<span class="line">        <span class="hl-id">std</span>::<span class="hl-id">back_inserter</span>(<span class="hl-id">durations</span>)</span>
 <span class="line">    );</span>
 <span class="line">}</span>
 </code></pre></div>

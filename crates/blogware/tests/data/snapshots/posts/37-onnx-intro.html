@@ -460,48 +460,48 @@ Nested graphs can reference values from the outer scope.</p>
 <figure><label class="margin-toggle" for="mn-onnx-text-python-snippet">⊕</label><input type="checkbox" id="mn-onnx-text-python-snippet" class="margin-toggle"><span class="marginnote">
   A snippet of Python code that parses <span class="smallcaps">onnx</span> textual syntax and runs the model.
   The model source is in bold.
-</span><div class="source-container"><pre class="source python"><code><span class="line"><em># /// script</span>
-<span class="line"># dependencies = [</span>
-<span class="line">#   &quot;onnx~=1.17&quot;,</span>
-<span class="line">#   &quot;onnxruntime~=1.18&quot;,</span>
-<span class="line"># ]</span>
-<span class="line"># ///</em></span>
-<span class="line">import tempfile</span>
+</span><div class="source-container"><pre class="source python"><code><span class="line"><em><span class="hl-comment"># /// script</span></span>
+<span class="line"><span class="hl-comment"># dependencies = [</span></span>
+<span class="line"><span class="hl-comment">#   &quot;onnx~=1.17&quot;,</span></span>
+<span class="line"><span class="hl-comment">#   &quot;onnxruntime~=1.18&quot;,</span></span>
+<span class="line"><span class="hl-comment"># ]</span></span>
+<span class="line"><span class="hl-comment"># ///</span></em></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">tempfile</span></span>
 <span class="line"></span>
-<span class="line">import numpy as np</span>
-<span class="line">import numpy.typing as npt</span>
-<span class="line">import onnx</span>
-<span class="line">import onnx.external_data_helper</span>
-<span class="line">import onnx.parser</span>
-<span class="line">import onnxruntime as ort</span>
-<span class="line"></span>
-<span class="line"></span>
-<span class="line">def parse_onnx(text: str) -&gt; onnx.ModelProto:</span>
-<span class="line">    model = onnx.parser.parse_model(text)</span>
-<span class="line">    onnx.checker.check_model(model)</span>
-<span class="line">    return onnx.shape_inference.infer_shapes(model, check_type=True)</span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">numpy</span> <span class="hl-kw">as</span> <span class="hl-id">np</span></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">numpy</span>.<span class="hl-id">typing</span> <span class="hl-kw">as</span> <span class="hl-id">npt</span></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">onnx</span></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">onnx</span>.<span class="hl-id">external_data_helper</span></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">onnx</span>.<span class="hl-id">parser</span></span>
+<span class="line"><span class="hl-kw">import</span> <span class="hl-id">onnxruntime</span> <span class="hl-kw">as</span> <span class="hl-id">ort</span></span>
 <span class="line"></span>
 <span class="line"></span>
-<span class="line">def run_onnx(</span>
-<span class="line">    model: onnx.ModelProto, inputs: dict[str, npt.NDArray], outputs: list[str]</span>
-<span class="line">) -&gt; dict[str, npt.NDArray]:</span>
-<span class="line">    onnx.external_data_helper.load_external_data_for_model(model, &quot;.&quot;)</span>
-<span class="line">    with tempfile.NamedTemporaryFile() as model_file:</span>
-<span class="line">        onnx.save_model(model, model_file.name)</span>
-<span class="line">        runtime = ort.InferenceSession(model_file.name)</span>
-<span class="line">        return runtime.run(outputs, inputs)</span>
+<span class="line"><span class="hl-kw">def</span> <span class="hl-defun">parse_onnx</span>(<span class="hl-var">text</span>: <span class="hl-id">str</span>) -&gt; <span class="hl-id">onnx</span>.<span class="hl-id">ModelProto</span>:</span>
+<span class="line">    <span class="hl-var">model</span> = <span class="hl-id">onnx</span>.<span class="hl-id">parser</span>.<span class="hl-id">parse_model</span>(<span class="hl-id">text</span>)</span>
+<span class="line">    <span class="hl-id">onnx</span>.<span class="hl-id">checker</span>.<span class="hl-id">check_model</span>(<span class="hl-id">model</span>)</span>
+<span class="line">    <span class="hl-kw">return</span> <span class="hl-id">onnx</span>.<span class="hl-id">shape_inference</span>.<span class="hl-id">infer_shapes</span>(<span class="hl-id">model</span>, <span class="hl-id">check_type</span>=True)</span>
 <span class="line"></span>
 <span class="line"></span>
-<span class="line">print(</span>
-<span class="line">    run_onnx(</span>
-<span class="line">        parse_onnx(&quot;&quot;&quot;<b></span>
-<span class="line">    &lt;ir_version: 7, opset_import: [&quot;&quot;: 21]&gt;</span>
-<span class="line">    Square (float[N] X) =&gt; (float[N] Out) {</span>
-<span class="line">        Out = Mul(X, X)</span>
-<span class="line">    }</span>
-<span class="line">    </b>&quot;&quot;&quot;),</span>
-<span class="line">        inputs={&quot;X&quot;: np.array([1.0, 2.0, 3.0], dtype=np.float32)},</span>
-<span class="line">        outputs=[&quot;Out&quot;],</span>
+<span class="line"><span class="hl-kw">def</span> <span class="hl-defun">run_onnx</span>(</span>
+<span class="line">    <span class="hl-var">model</span>: <span class="hl-id">onnx</span>.<span class="hl-id">ModelProto</span>, <span class="hl-var">inputs</span>: <span class="hl-id">dict</span>[<span class="hl-id">str</span>, <span class="hl-id">npt</span>.<span class="hl-id">NDArray</span>], <span class="hl-var">outputs</span>: <span class="hl-id">list</span>[<span class="hl-id">str</span>]</span>
+<span class="line">) -&gt; <span class="hl-id">dict</span>[<span class="hl-id">str</span>, <span class="hl-id">npt</span>.<span class="hl-id">NDArray</span>]:</span>
+<span class="line">    <span class="hl-id">onnx</span>.<span class="hl-id">external_data_helper</span>.<span class="hl-id">load_external_data_for_model</span>(<span class="hl-id">model</span>, <span class="hl-str">&quot;.&quot;</span>)</span>
+<span class="line">    <span class="hl-kw">with</span> <span class="hl-id">tempfile</span>.<span class="hl-id">NamedTemporaryFile</span>() <span class="hl-kw">as</span> <span class="hl-id">model_file</span>:</span>
+<span class="line">        <span class="hl-id">onnx</span>.<span class="hl-id">save_model</span>(<span class="hl-id">model</span>, <span class="hl-id">model_file</span>.<span class="hl-id">name</span>)</span>
+<span class="line">        <span class="hl-var">runtime</span> = <span class="hl-id">ort</span>.<span class="hl-id">InferenceSession</span>(<span class="hl-id">model_file</span>.<span class="hl-id">name</span>)</span>
+<span class="line">        <span class="hl-kw">return</span> <span class="hl-id">runtime</span>.<span class="hl-id">run</span>(<span class="hl-id">outputs</span>, <span class="hl-id">inputs</span>)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span class="hl-id">print</span>(</span>
+<span class="line">    <span class="hl-id">run_onnx</span>(</span>
+<span class="line">        <span class="hl-id">parse_onnx</span>(<span class="hl-str">&quot;&quot;&quot;</span><b></span>
+<span class="line"><span class="hl-str">    &lt;ir_version: 7, opset_import: [&quot;&quot;: 21]&gt;</span></span>
+<span class="line"><span class="hl-str">    Square (float[N] X) =&gt; (float[N] Out) {</span></span>
+<span class="line"><span class="hl-str">        Out = Mul(X, X)</span></span>
+<span class="line"><span class="hl-str">    }</span></span>
+<span class="line"><span class="hl-str">    </span></b><span class="hl-str">&quot;&quot;&quot;</span>),</span>
+<span class="line">        <span class="hl-id">inputs</span>={<span class="hl-str">&quot;X&quot;</span>: <span class="hl-id">np</span>.<span class="hl-id">array</span>([1.0, 2.0, 3.0], <span class="hl-id">dtype</span>=<span class="hl-id">np</span>.<span class="hl-id">float32</span>)},</span>
+<span class="line">        <span class="hl-id">outputs</span>=[<span class="hl-str">&quot;Out&quot;</span>],</span>
 <span class="line">    )</span>
 <span class="line">)</span>
 </code></pre></div>

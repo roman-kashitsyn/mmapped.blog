@@ -3,8 +3,9 @@ DEST ?= _site
 INPUT ?= .
 
 # The engine: crates/rftex-syntax (the parser), crates/rftex-doc (the document
-# model) and crates/blogware (rendering, the site and the command line).
-ENGINE_CRATES := -p rftex-syntax -p rftex-doc -p blogware
+# model), crates/rftex-code (code listings) and crates/blogware (rendering, the
+# site and the command line).
+ENGINE_CRATES := -p rftex-syntax -p rftex-doc -p rftex-code -p blogware
 BLOGWARE := cargo run --quiet --release -p blogware --
 
 # Tree-sitter grammar for .rftex. Its toolchain (node) is deliberately kept off

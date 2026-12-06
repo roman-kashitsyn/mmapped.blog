@@ -289,7 +289,7 @@ For example, if we call method <code>transfer : (to : principal, amount : nat) -
 <p>Let’s first consider the shortest possible Candid message: an empty tuple.</p>
 <figure><label class="margin-toggle" for="mn-empty-tuple-encode-command">⊕</label><input type="checkbox" id="mn-empty-tuple-encode-command" class="margin-toggle"><span class="marginnote">
   The shell command to encode an empty tuple using the <code>didc</code> tool.
-</span><div class="source-container"><pre class="source shell"><code><span class="line">$ didc encode '()'</span>
+</span><div class="source-container"><pre class="source shell"><code><span class="line">$ didc encode <span class="hl-str">'()'</span></span>
 <span class="line">4449444c0000</span>
 </code></pre></div>
 </figure>
@@ -318,7 +318,7 @@ Let’s take a closer look at them.</p>
 <p>Let’s consider an encoding of a <a href="https://en.wikipedia.org/wiki/Rose_tree">rose tree</a> with 32-bit integers in the leaves.</p>
 <figure><label class="margin-toggle" for="mn-rose-tree">⊕</label><input type="checkbox" id="mn-rose-tree" class="margin-toggle"><span class="marginnote">
   A definition of a <a href="https://en.wikipedia.org/wiki/Rose_tree">rose tree</a> data type containing 32-bit integers (top) and the Candid representation of the same type (bottom).
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><em>// Rust</em></span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-comment"><em>// Rust</em></span></span>
 <span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">enum</span> <span class="hl-typedef">Tree</span> { <span class="hl-id">Leaf</span>(<span class="hl-id">i32</span>), <span class="hl-id">Forest</span>(<span class="hl-id">Vec</span>&lt;<span class="hl-id">Tree</span>&gt;) }</span>
 </code></pre></div>
 <div class="source-container"><pre class="source candid"><code><span class="line"><em>// Candid</em></span>
@@ -337,11 +337,11 @@ This <q>canonical</q> form will help us better understand the message type table
 <figure><label class="margin-toggle" for="mn-encode-command">⊕</label><input type="checkbox" id="mn-encode-command" class="margin-toggle"><span class="marginnote">
   The shell commands to encode a tree using the <code>didc</code> tool.
   The <code>--defs</code> option loads type definitions from a file; the <code>--types</code> option specifies the types of values in the tuple (see point <span class="circled-ref" data-num-glyph="②" aria-label="step 2" role="img"></span> in the <a href="#binary-message-anatomy">binary message anatomy</a> section.
-</span><div class="source-container"><pre class="source shell"><code><span class="line">$ echo 'type Tree = variant { leaf : int32; forest : vec Tree };' &gt; tree.did</span>
+</span><div class="source-container"><pre class="source shell"><code><span class="line">$ echo <span class="hl-str">'type Tree = variant { leaf : int32; forest : vec Tree };'</span> &gt; tree.did</span>
 <span class="line">$ didc encode \</span>
 <span class="line">       --defs   tree.did \</span>
-<span class="line">       --types  '(Tree)' \</span>
-<span class="line">       '(variant { forest = vec { variant { leaf = 1 }; variant { leaf = 2 } } })'</span>
+<span class="line">       --types  <span class="hl-str">'(Tree)'</span> \</span>
+<span class="line">       <span class="hl-str">'(variant { forest = vec { variant { leaf = 1 }; variant { leaf = 2 } } })'</span></span>
 <span class="line">4449444c026b029e87c0bd0475dd99a2ec0f016d000100010200010000000002000000</span>
 </code></pre></div>
 </figure>

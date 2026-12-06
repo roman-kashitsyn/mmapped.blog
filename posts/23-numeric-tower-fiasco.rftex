@@ -195,10 +195,10 @@ plus_nat n Zero = n
 plus_nat n (Succ m) = Succ (plus_nat n m)
 
 plus_int :: Integer -> Integer -> Integer
-plus_int = \ldots
+plus_int = undefined
 
 minus_int :: Integer -> Integer -> Integer
-minus_int = \ldots
+minus_int = undefined
 \end{code}
 \end{figure}
 
@@ -231,11 +231,11 @@ data Number = Nat Natural | Int Integer
 
 -- Adds arbitrary numbers.
 plus :: Number -> Number -> Number
-plus = \ldots
+plus = undefined
 
 -- Subtracts arbitrary numbers.
 minus :: Number -> Number -> Number
-minus = \ldots
+minus = undefined
 \end{code}
 \end{figure}
 

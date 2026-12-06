@@ -382,7 +382,7 @@ Due to Rust <a href="https://rust-lang.github.io/rfcs/1210-impl-specialization.h
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">reply</span> = <span class="hl-id">ManualReply</span>::<span class="hl-id">one</span>(<span class="hl-id">HttpResponse</span> {</span>
 <span class="line">        <span class="hl-id">status_code</span>: 200,</span>
 <span class="line">        <span class="hl-id">headers</span>: <span class="hl-id">vec</span>![(<span class="hl-str">&quot;Content-Length&quot;</span>.<span class="hl-id">to_string</span>(), <span class="hl-str">&quot;1000000&quot;</span>.<span class="hl-id">to_string</span>())],</span>
-<span class="line">        <span class="hl-id">body</span>: <span class="hl-id">vec</span>![0; 1<span class="hl-id">_000_000</span>],</span>
+<span class="line">        <span class="hl-id">body</span>: <span class="hl-id">vec</span>![0; 1_000_000],</span>
 <span class="line">    });</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-var">end</span> = <span class="hl-id">ic_cdk</span>::<span class="hl-id">api</span>::<span class="hl-id">instruction_counter</span>();</span>
 <span class="line">    <span class="hl-id">ic_cdk</span>::<span class="hl-id">api</span>::<span class="hl-id">print</span>(<span class="hl-id">format</span>!(<span class="hl-str">&quot;Consumed {} instructions&quot;</span>, <span class="hl-id">end</span> - <span class="hl-id">start</span>));</span>
@@ -414,8 +414,8 @@ Reducing the number of unnecessary copies often affects cycle consumption.</p>
 <span class="line"></span>
 <span class="line">#[<span class="hl-id">query</span>]</span>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">http_request</span>(<span class="hl-var">_request</span>: <span class="hl-id">HttpRequest</span>) -&gt; <span class="hl-id">HttpResponse</span> {</span>
-<span class="line">    <em>// <b>NOTE</b>: we are making a full copy of the asset.</em></span>
-<span class="line">    <span class="hl-kw">let</span> <span class="hl-var">body</span> = <span class="hl-id">ASSET</span>.<span class="hl-id">with</span>(|<span class="hl-id">cell</span>| <span class="hl-id">cell</span>.<span class="hl-id">borrow</span>().<span class="hl-id">clone</span>());</span>
+<span class="line">    <span class="hl-comment"><em>// <b>NOTE</b>: we are making a full copy of the asset.</em></span></span>
+<span class="line">    <span class="hl-kw">let</span> <span class="hl-var">body</span> = <span class="hl-id">ASSET</span>.<span class="hl-id">with</span>(|<span class="hl-var">cell</span>| <span class="hl-id">cell</span>.<span class="hl-id">borrow</span>().<span class="hl-id">clone</span>());</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-id">HttpResponse</span> {</span>
 <span class="line">        <span class="hl-id">status_code</span>: 200,</span>
@@ -465,7 +465,7 @@ A <a href="https://github.com/dfinity/certified-assets/commit/47804eb70f44d2e5c7
 <span class="line"></span>
 <span class="line">#[<span class="hl-id">query</span>(<span class="hl-id">manual_reply</span> = <span class="hl-kw">true</span>)]</span>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">http_response</span>(<span class="hl-var">_request</span>: <span class="hl-id">HttpRequest</span>) -&gt; <span class="hl-id">ManualReply</span>&lt;<span class="hl-id">HttpResponse</span>&lt;'<span class="hl-kw">static</span>&gt;&gt; {</span>
-<span class="line">    <span class="hl-id">ASSET</span>.<span class="hl-id">with</span>(|<span class="hl-id">asset</span>| {</span>
+<span class="line">    <span class="hl-id">ASSET</span>.<span class="hl-id">with</span>(|<span class="hl-var">asset</span>| {</span>
 <span class="line">        <span class="hl-kw">let</span> <span class="hl-var">asset</span> = &amp;*<span class="hl-id">asset</span>.<span class="hl-id">borrow</span>();</span>
 <span class="line">        <span class="hl-id">ic_cdk</span>::<span class="hl-id">api</span>::<span class="hl-id">call</span>::<span class="hl-id">reply</span>((&amp;<span class="hl-id">HttpResponse</span> {</span>
 <span class="line">            <span class="hl-id">status_code</span>: 200,</span>

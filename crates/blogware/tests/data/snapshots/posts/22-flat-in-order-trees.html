@@ -99,21 +99,21 @@ Hence, the addressing scheme preserves as we increase the tree depth from <span 
 <p>We’ll need two primitive bit-twiddling operations for the tree navigation: locating the last zero bit of a number and rounding a number up to a power of two<label class="margin-toggle sidenote-number" for="sn-examples-c"></label><input type="checkbox" id="sn-examples-c" class="margin-toggle"><span class="sidenote">
   All code in this article is in the <a href="https://en.wikipedia.org/wiki/C_(programming_language)">C programming language</a> and complies with the <a href="https://en.wikipedia.org/wiki/C11_(C_standard_revision)">C11 standard</a>.
 </span>.</p>
-<div class="source-container"><pre class="source c"><code><span class="line">#<span class="hl-id">include</span> &lt;<span class="hl-id">assert</span>.<span class="hl-id">h</span>&gt;</span>
-<span class="line">#<span class="hl-id">include</span> &lt;<span class="hl-id">stdint</span>.<span class="hl-id">h</span>&gt;</span>
+<div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;assert.h&gt;</span></span>
+<span class="line"><span class="hl-kw">#include</span> <span class="hl-str">&lt;stdint.h&gt;</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Isolates the last set bit of number N.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LastSetBit</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">n</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LastSetBit</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">n</span>) {</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">n</span> - ((<span class="hl-id">n</span> - 1) &amp; <span class="hl-id">n</span>);</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Isolates the last unset bit of number N.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LastZeroBit</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">n</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LastZeroBit</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">n</span>) {</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">LastSetBit</span>(<span class="hl-id">n</span> + 1);</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Rounds the argument up to the next highest power of two.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">RoundUpPowerOf2</span>(<span class="hl-id">uint64_t</span> <span class="hl-var">n</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">RoundUpPowerOf2</span>(<span class="hl-kw">uint64_t</span> <span class="hl-var">n</span>) {</span>
 <span class="line">    <span class="hl-comment">// See <a href="https://graphics.stanford.edu/~seander/bithacks.html#RoundUpPowerOf2">Bit Twiddling Hacks</a>.</span></span>
 <span class="line">    <span class="hl-id">n</span>--;</span>
 <span class="line">    <span class="hl-id">n</span> |= <span class="hl-id">n</span> &gt;&gt; 1;</span>
@@ -129,7 +129,7 @@ Hence, the addressing scheme preserves as we increase the tree depth from <span 
 <p>We are now ready to define the tree navigation functions.
 The addressing scheme proof suggests the function for locating the tree root: we divide the tree size by two.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the root of the perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">PBT_Root</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_Root</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">size</span> == 1 || <span class="hl-id">RoundUpPowerOf2</span>(<span class="hl-id">size</span>) == <span class="hl-id">size</span> + 1);</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">size</span> &gt;&gt; 1;</span>
 <span class="line">}</span>
@@ -142,7 +142,7 @@ According to the scheme, we must find the last zero in the binary representation
   </span><p class="svg"><img src="/images/22-fbt-parent.svg"></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the parent of node I in a perfect binary tree.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">PBT_Parent</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_Parent</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>) {</span>
 <span class="line">    <span class="hl-kw">return</span> (<span class="hl-id">LastZeroBit</span>(<span class="hl-id">i</span>) | <span class="hl-id">i</span>) &amp; ~(<span class="hl-id">LastZeroBit</span>(<span class="hl-id">i</span>) &lt;&lt; 1);</span>
 <span class="line">}</span>
 </code></pre></div>
@@ -152,14 +152,14 @@ For the left child, we must set bit <span class="math">k-1</span> to zero.
 For the right child, we also need to set bit <span class="math">k</span> to one.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the left child of node P in a perfect binary tree.</span></span>
 <span class="line"><span class="hl-comment">// Requires: P is not a leaf.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">PBT_LeftChild</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">p</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_LeftChild</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">p</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">p</span> &amp; 1);</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">p</span> &amp; ~(<span class="hl-id">LastZeroBit</span>(<span class="hl-id">p</span>) &gt;&gt; 1);</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Computes the right child of node P in a perfect binary tree.</span></span>
 <span class="line"><span class="hl-comment">// Requires: P is not a leaf.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">PBT_RightChild</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">p</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_RightChild</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">p</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">p</span> &amp; 1);</span>
 <span class="line">    <span class="hl-kw">return</span> (<span class="hl-id">p</span> | <span class="hl-id">LastZeroBit</span>(<span class="hl-id">p</span>)) &amp; ~(<span class="hl-id">LastZeroBit</span>(<span class="hl-id">p</span>) &gt;&gt; 1);</span>
 <span class="line">}</span>
@@ -170,7 +170,7 @@ For the right child, we also need to set bit <span class="math">k</span> to one.
 <p>The left subtree of a left-perfect binary tree is a perfect binary tree by definition.
 Hence the formula for the left child we developed for perfect binary trees works as-is.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the left child in a flat in-order left-perfect binary tree.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_LeftChild</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>) { <span class="hl-kw">return</span> <span class="hl-id">PBT_LeftChild</span>(<span class="hl-id">i</span>); }</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_LeftChild</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>) { <span class="hl-kw">return</span> <span class="hl-id">PBT_LeftChild</span>(<span class="hl-id">i</span>); }</span>
 </code></pre></div>
 <p>We need three more operations to efficiently navigate a left-perfect binary tree: finding the tree root and computing the node’s parent and right child.
 Left-perfect binary tree structure changes with the node count, so the latter two functions will depend on the node index and the tree node count.</p>
@@ -182,7 +182,7 @@ Left-perfect binary tree structure changes with the node count, so the latter tw
 <p>In a left-perfect binary tree, the tree root is the same node that the smallest perfect binary tree with at least the same number of nodes would have.
 Thus, given the number of tree nodes, we compute the root of the smallest perfect tree containing the input tree.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the root of a left-perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_Root</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_Root</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">PBT_Root</span>(<span class="hl-id">RoundUpPowerOf2</span>(<span class="hl-id">size</span> + 1) - 1);</span>
 <span class="line">}</span>
 </code></pre></div>
@@ -197,7 +197,7 @@ We apply the <code>PBT_Parent</code> function until the computed node falls with
   </span><p class="svg"><img src="/images/22-missing-nodes.svg"></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the parent of node I in a left-perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_Parent_Iterative</span>(<span class="hl-id">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_Parent_Iterative</span>(<span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-kw">do</span> { <span class="hl-id">i</span> = <span class="hl-id">PBT_Parent</span>(<span class="hl-id">i</span>); } <span class="hl-kw">while</span> (<span class="hl-id">i</span> &gt;= <span class="hl-id">size</span>);</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">i</span>;</span>
 <span class="line">}</span>
@@ -209,14 +209,14 @@ Proof: if the node is a left child, then it’s a root of a perfect binary tree 
 Furthermore, if node <code>i</code> is a right child, its parent is always the node preceding <code>i</code>-th most-left leaf.
 Thus, we can attempt to compute the parent using <code>PBT_Parent</code> first and adjust the result if it falls out of bounds.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the leftmost leaf of node I in a perfect binary tree.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">PBT_LeftmostLeaf</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_LeftmostLeaf</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>) {</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">i</span> &amp; (<span class="hl-id">i</span> + 1);</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Computes the parent of node I in a left-perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_Parent</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_Parent</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">i</span> != <span class="hl-id">LPBT_Root</span>(<span class="hl-id">size</span>));</span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">p</span> = <span class="hl-id">PBT_Parent</span>(<span class="hl-id">i</span>);</span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">p</span> = <span class="hl-id">PBT_Parent</span>(<span class="hl-id">i</span>);</span>
 <span class="line">    <span class="hl-kw">return</span> (<span class="hl-id">p</span> &lt; <span class="hl-id">size</span>) ? <span class="hl-id">p</span> : <span class="hl-id">PBT_LeftmostLeaf</span>(<span class="hl-id">i</span>) - 1;</span>
 <span class="line">}</span>
 </code></pre></div>
@@ -224,17 +224,17 @@ Thus, we can attempt to compute the parent using <code>PBT_Parent</code> first a
 Notice that the <code>PBT_RightChild</code> function gives correct results if the output value falls within the tree bounds.
 If the outcome falls outside the tree bounds, the recursive definition of left-perfect trees implies that the right child must be the root of the right subtree.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the right child of node I in a left-perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_RightChild</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_RightChild</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">i</span> &amp; 1);</span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">r</span> = <span class="hl-id">PBT_RightChild</span>(<span class="hl-id">i</span>);</span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">r</span> = <span class="hl-id">PBT_RightChild</span>(<span class="hl-id">i</span>);</span>
 <span class="line">    <span class="hl-kw">return</span> (<span class="hl-id">r</span> &lt; <span class="hl-id">size</span>) ? <span class="hl-id">r</span> : <span class="hl-id">i</span> + 1 + <span class="hl-id">LPBT_Root</span>(<span class="hl-id">size</span> - <span class="hl-id">i</span> - 1);</span>
 <span class="line">}</span>
 </code></pre></div>
 <p>Alternatively, if <code>PBT_RightChild</code>’s result falls outside of the tree, we can follow the left links in the <q>virtual</q> perfect tree until we hit the tree bounds again.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the right child of node I in a left-perfect binary tree of the given SIZE.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_RightChild_Iterative</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">size</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_RightChild_Iterative</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">i</span> &amp; 1);</span>
-<span class="line">    <span class="hl-id">uint64_t</span> <span class="hl-id">r</span>;</span>
+<span class="line">    <span class="hl-kw">uint64_t</span> <span class="hl-var">r</span>;</span>
 <span class="line">    <span class="hl-kw">for</span> (<span class="hl-id">r</span> = <span class="hl-id">PBT_RightChild</span>(<span class="hl-id">i</span>); <span class="hl-id">r</span> &lt; <span class="hl-id">size</span>; <span class="hl-id">r</span> = <span class="hl-id">PBT_LeftChild</span>(<span class="hl-id">r</span>));</span>
 <span class="line">    <span class="hl-kw">return</span> <span class="hl-id">r</span>;</span>
 <span class="line">}</span>
@@ -251,8 +251,8 @@ The same approach will work for any problem where node elements and the aggregat
 The <a href="#sec-addressing">tree addressing scheme</a> suggests a simple way to compute LCA for leaves because their paths from the root node are aligned.
 We must find the most significant bit where the leaves differ, set this bit to zero, and set all lower bits.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Extracts the most significant bit from number N.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">MostSignificantBit</span>(<span class="hl-id">uint64_t</span> <span class="hl-var">n</span>) {</span>
-<span class="line">    <span class="hl-id">uint64_t</span> <span class="hl-id">x</span> = <span class="hl-id">n</span>;</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">MostSignificantBit</span>(<span class="hl-kw">uint64_t</span> <span class="hl-var">n</span>) {</span>
+<span class="line">    <span class="hl-kw">uint64_t</span> <span class="hl-var">x</span> = <span class="hl-id">n</span>;</span>
 <span class="line">    <span class="hl-id">x</span> |= (<span class="hl-id">x</span> &gt;&gt; 1);</span>
 <span class="line">    <span class="hl-id">x</span> |= (<span class="hl-id">x</span> &gt;&gt; 2);</span>
 <span class="line">    <span class="hl-id">x</span> |= (<span class="hl-id">x</span> &gt;&gt; 4);</span>
@@ -264,27 +264,27 @@ We must find the most significant bit where the leaves differ, set this bit to z
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// Computes the lowest common ancestor of leaves X and Y in a left-perfect</span></span>
 <span class="line"><span class="hl-comment">// binary tree.</span></span>
-<span class="line"><span class="hl-id">uint64_t</span> <span class="hl-defun">LPBT_LeavesLCA</span>(<span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">x</span>, <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-var">y</span>) {</span>
+<span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_LeavesLCA</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">x</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">y</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(!(<span class="hl-id">x</span> &amp; 1));</span>
 <span class="line">    <span class="hl-id">assert</span>(!(<span class="hl-id">y</span> &amp; 1));</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">if</span> (<span class="hl-id">x</span> == <span class="hl-id">y</span>) <span class="hl-kw">return</span> <span class="hl-id">x</span>;</span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">d</span> = <span class="hl-id">MostSignificantBit</span>(<span class="hl-id">x</span> ^ <span class="hl-id">y</span>);</span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">d</span> = <span class="hl-id">MostSignificantBit</span>(<span class="hl-id">x</span> ^ <span class="hl-id">y</span>);</span>
 <span class="line">    <span class="hl-kw">return</span> (<span class="hl-id">x</span> &amp; ~<span class="hl-id">d</span>) | (<span class="hl-id">d</span> - 1);</span>
 <span class="line">}</span>
 </code></pre></div>
 <p>We can now proceed with the segment tree implementation.
 Let’s define the data structures representing the tree.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// The type of values stored in the tree nodes.</span></span>
-<span class="line"><span class="hl-kw">typedef</span> <span class="hl-id">int64_t</span> <span class="hl-typedef">value_t</span>;</span>
+<span class="line"><span class="hl-kw">typedef</span> <span class="hl-kw">int64_t</span> <span class="hl-typedef">value_t</span>;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// The maximum number of nodes in the tree.</span></span>
-<span class="line"><span class="hl-kw">const</span> <span class="hl-id">size_t</span> <span class="hl-id">MAX_NODES</span> = 10001;</span>
+<span class="line"><span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">MAX_NODES</span> = 10001;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// The current number of nodes in the tree.</span></span>
 <span class="line"><span class="hl-comment">// Invariant: G_NumNodes &lt;= MAX_NODES</span></span>
 <span class="line"><span class="hl-comment">// Invariant: G_NumNodes == 0 || G_NumNodes % 2 == 1</span></span>
-<span class="line"><span class="hl-id">size_t</span> <span class="hl-id">G_NumNodes</span>;</span>
+<span class="line"><span class="hl-kw">size_t</span> <span class="hl-var">G_NumNodes</span>;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// The flat in-order representation of the tree.</span></span>
 <span class="line"><span class="hl-comment">// Even elements correspond to the sequence items.</span></span>
@@ -298,16 +298,16 @@ Let’s define the data structures representing the tree.</p>
 <p>We then define procedure <code>ST_Set</code> updating the sequence.
 It sets the corresponding leaf value and traverses the tree upwards, recomputing the parent node values.</p>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Updates the sequence to contain the given ITEM at the specified POSITION.</span></span>
-<span class="line"><span class="hl-kw">void</span> <span class="hl-defun">ST_Set</span>(<span class="hl-kw">const</span> <span class="hl-id">size_t</span> <span class="hl-var">position</span>, <span class="hl-kw">const</span> <span class="hl-id">value_t</span> <span class="hl-var">item</span>) {</span>
+<span class="line"><span class="hl-kw">void</span> <span class="hl-defun">ST_Set</span>(<span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">position</span>, <span class="hl-kw">const</span> <span class="hl-id">value_t</span> <span class="hl-var">item</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">G_NumNodes</span> &gt; 0);</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">position</span> &lt;= <span class="hl-id">G_NumNodes</span> / 2);</span>
 <span class="line"></span>
-<span class="line">    <span class="hl-id">size_t</span> <span class="hl-id">i</span> = <span class="hl-id">position</span> * 2;</span>
+<span class="line">    <span class="hl-kw">size_t</span> <span class="hl-var">i</span> = <span class="hl-id">position</span> * 2;</span>
 <span class="line">    <span class="hl-id">G_Nodes</span>[<span class="hl-id">i</span>] = <span class="hl-id">item</span>;</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">if</span> (<span class="hl-id">G_NumNodes</span> == 1) <span class="hl-kw">return</span>;</span>
 <span class="line"></span>
-<span class="line">    <span class="hl-id">size_t</span> <span class="hl-id">root</span> = <span class="hl-id">LPBT_Root</span>(<span class="hl-id">G_NumNodes</span>);</span>
+<span class="line">    <span class="hl-kw">size_t</span> <span class="hl-var">root</span> = <span class="hl-id">LPBT_Root</span>(<span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">    <span class="hl-kw">do</span> {</span>
 <span class="line">        <span class="hl-id">i</span> = <span class="hl-id">LPBT_Parent</span>(<span class="hl-id">i</span>, <span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">        <span class="hl-id">G_Nodes</span>[<span class="hl-id">i</span>] = <span class="hl-id">Combine</span>(</span>
@@ -342,35 +342,35 @@ It does the same for the right bound, summing all unaccounted <em>left</em> subt
   </span><p class="svg"><img src="/images/22-lca-sum.svg"></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the sum of the sequence items in the index interval [l, r].</span></span>
-<span class="line"><span class="hl-id">value_t</span> <span class="hl-defun">ST_Sum</span>(<span class="hl-kw">const</span> <span class="hl-id">size_t</span> <span class="hl-var">l</span>, <span class="hl-kw">const</span> <span class="hl-id">size_t</span> <span class="hl-var">r</span>) {</span>
+<span class="line"><span class="hl-id">value_t</span> <span class="hl-defun">ST_Sum</span>(<span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">l</span>, <span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">r</span>) {</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">r</span> * 2 &lt; <span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">    <span class="hl-id">assert</span>(<span class="hl-id">l</span> &lt;= <span class="hl-id">r</span>);</span>
 <span class="line"></span>
-<span class="line">    <span class="hl-id">uint64_t</span> <span class="hl-id">i</span> = <span class="hl-id">l</span> * 2;</span>
-<span class="line">    <span class="hl-id">uint64_t</span> <span class="hl-id">j</span> = <span class="hl-id">r</span> * 2;</span>
+<span class="line">    <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span> = <span class="hl-id">l</span> * 2;</span>
+<span class="line">    <span class="hl-kw">uint64_t</span> <span class="hl-var">j</span> = <span class="hl-id">r</span> * 2;</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-kw">if</span> (<span class="hl-id">i</span> == <span class="hl-id">j</span>) <span class="hl-kw">return</span> <span class="hl-id">G_Nodes</span>[<span class="hl-id">i</span>];</span>
 <span class="line"></span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">lca</span> = <span class="hl-id">LPBT_LeavesLCA</span>(<span class="hl-id">i</span>, <span class="hl-id">j</span>);</span>
-<span class="line">    <span class="hl-id">value_t</span> <span class="hl-id">acc</span> = <span class="hl-id">Combine</span>(<span class="hl-id">G_Nodes</span>[<span class="hl-id">i</span>], <span class="hl-id">G_Nodes</span>[<span class="hl-id">j</span>]);</span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">lca</span> = <span class="hl-id">LPBT_LeavesLCA</span>(<span class="hl-id">i</span>, <span class="hl-id">j</span>);</span>
+<span class="line">    <span class="hl-id">value_t</span> <span class="hl-var">acc</span> = <span class="hl-id">Combine</span>(<span class="hl-id">G_Nodes</span>[<span class="hl-id">i</span>], <span class="hl-id">G_Nodes</span>[<span class="hl-id">j</span>]);</span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">// Traverse the tree upwards from the left bound and sum up all</span></span>
 <span class="line">    <span class="hl-comment">// the right subtrees on the way.</span></span>
 <span class="line">    <span class="hl-kw">while</span> (1) {</span>
-<span class="line">        <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">p</span> = <span class="hl-id">LPBT_Parent</span>(<span class="hl-id">i</span>, <span class="hl-id">G_NumNodes</span>);</span>
+<span class="line">        <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">p</span> = <span class="hl-id">LPBT_Parent</span>(<span class="hl-id">i</span>, <span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> (<span class="hl-id">p</span> == <span class="hl-id">lca</span>) <span class="hl-kw">break</span>;</span>
 <span class="line"></span>
-<span class="line">        <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">rc</span> = <span class="hl-id">LPBT_RightChild</span>(<span class="hl-id">p</span>, <span class="hl-id">G_NumNodes</span>);</span>
+<span class="line">        <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">rc</span> = <span class="hl-id">LPBT_RightChild</span>(<span class="hl-id">p</span>, <span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> (<span class="hl-id">rc</span> != <span class="hl-id">i</span>) <span class="hl-id">acc</span> = <span class="hl-id">Combine</span>(<span class="hl-id">acc</span>, <span class="hl-id">G_Nodes</span>[<span class="hl-id">rc</span>]);</span>
 <span class="line">        <span class="hl-id">i</span> = <span class="hl-id">p</span>;</span>
 <span class="line">    }</span>
 <span class="line">    <span class="hl-comment">// Traverse the tree upwards from the right bound and sum up all</span></span>
 <span class="line">    <span class="hl-comment">// the left subtrees on the way.</span></span>
 <span class="line">    <span class="hl-kw">while</span> (1) {</span>
-<span class="line">        <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">p</span> = <span class="hl-id">LPBT_Parent</span>(<span class="hl-id">j</span>, <span class="hl-id">G_NumNodes</span>);</span>
+<span class="line">        <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">p</span> = <span class="hl-id">LPBT_Parent</span>(<span class="hl-id">j</span>, <span class="hl-id">G_NumNodes</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> (<span class="hl-id">p</span> == <span class="hl-id">lca</span>) <span class="hl-kw">break</span>;</span>
 <span class="line"></span>
-<span class="line">        <span class="hl-kw">const</span> <span class="hl-id">uint64_t</span> <span class="hl-id">lc</span> = <span class="hl-id">LPBT_LeftChild</span>(<span class="hl-id">p</span>);</span>
+<span class="line">        <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">lc</span> = <span class="hl-id">LPBT_LeftChild</span>(<span class="hl-id">p</span>);</span>
 <span class="line">        <span class="hl-kw">if</span> (<span class="hl-id">lc</span> != <span class="hl-id">j</span>) <span class="hl-id">acc</span> = <span class="hl-id">Combine</span>(<span class="hl-id">acc</span>, <span class="hl-id">G_Nodes</span>[<span class="hl-id">lc</span>]);</span>
 <span class="line">        <span class="hl-id">j</span> = <span class="hl-id">p</span>;</span>
 <span class="line">    }</span>

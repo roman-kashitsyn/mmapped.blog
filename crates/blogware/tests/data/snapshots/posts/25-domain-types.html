@@ -183,7 +183,7 @@ Changing the origin or the distance type calls for a new locus type.</p>
 <span class="line">  <span class="hl-kw">type</span> <span class="hl-typedef">Distance</span>: <span class="hl-id">AmountLike</span>;</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-comment">/// The origin for the absolute coordinate system.</span></span>
-<span class="line">  <span class="hl-kw">const</span> <span class="hl-id">ORIGIN</span>: <span class="hl-kw">Self</span>;</span>
+<span class="line">  <span class="hl-kw">const</span> <span class="hl-var">ORIGIN</span>: <span class="hl-kw">Self</span>;</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-comment">/// Moves the point away from the origin by the specified distance.</span></span>
 <span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">add</span>(<span class="hl-kw">self</span>, <span class="hl-var">other</span>: <span class="hl-id">Distance</span>) -&gt; <span class="hl-kw">Self</span>;</span>
@@ -220,11 +220,11 @@ For example, running pace computation could use an expression like <span class="
   The minimal interface for quantities.
 </span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">trait</span> <span class="hl-typedef">QuantityLike</span>&lt;<span class="hl-id">DimA</span>&gt;: <span class="hl-id">AmountLike</span> {</span>
 <span class="line">  <span class="hl-comment">/// Multiplies two quantities.</span></span>
-<span class="line">  <span class="hl-kw">fn</span> <span class="hl-id">mul</span>&lt;<span class="hl-id">O</span>: <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">DimB</span>&gt;&gt;(<span class="hl-kw">self</span>, <span class="hl-id">other</span>: <span class="hl-id">O</span>)</span>
+<span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">mul</span>&lt;<span class="hl-id">O</span>: <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">DimB</span>&gt;&gt;(<span class="hl-kw">self</span>, <span class="hl-var">other</span>: <span class="hl-id">O</span>)</span>
 <span class="line">    -&gt; <span class="hl-kw">impl</span> <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">AddUnitPowers</span>&lt;<span class="hl-id">DimA</span>, <span class="hl-id">DimB</span>&gt;&gt;;</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-comment">/// Divides self by the specified quantity.</span></span>
-<span class="line">  <span class="hl-kw">fn</span> <span class="hl-id">div</span>&lt;<span class="hl-id">O</span>: <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">DimB</span>&gt;&gt;(<span class="hl-kw">self</span>, <span class="hl-id">other</span>: <span class="hl-id">O</span>)</span>
+<span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">div</span>&lt;<span class="hl-id">O</span>: <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">DimB</span>&gt;&gt;(<span class="hl-kw">self</span>, <span class="hl-var">other</span>: <span class="hl-id">O</span>)</span>
 <span class="line">    -&gt; <span class="hl-kw">impl</span> <span class="hl-id">QuantityLike</span>&lt;<span class="hl-id">SubUnitPowers</span>&lt;<span class="hl-id">DimA</span>, <span class="hl-id">DimB</span>&gt;&gt;;</span>
 <span class="line">}</span>
 </code></pre></div>

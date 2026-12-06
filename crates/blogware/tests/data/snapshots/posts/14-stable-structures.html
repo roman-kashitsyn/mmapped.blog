@@ -133,17 +133,17 @@ Such types rely on an extension of this trait, providing this necessary metadata
 <code>BoundedStorable</code> types are analogous in their function to <a href="https://doc.rust-lang.org/std/marker/trait.Sized.html"><code>Sized</code></a> types, except that the compiler cannot deduce serialized sizes for you.</p>
 <figure><label class="margin-toggle" for="mn-storable-trait">⊕</label><input type="checkbox" id="mn-storable-trait" class="margin-toggle"><span class="marginnote">
   Some data structures require their values to implement <code>BoundedStorable</code> trait to know how much space they need to allocate for each item.
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">trait</span> <span class="hl-typedef">BoundedStorable</span>: <a href="#storable-trait"><code><b>Storable</b></code></a> {<span id="bounded-storable-trait"></span></span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">trait</span> <span class="hl-typedef">BoundedStorable</span>: <span class="hl-id"><a href="#storable-trait"><code><b>Storable</b></code></a></span> {<span id="bounded-storable-trait"></span></span>
 <span class="line">    <span class="hl-comment">/// The maximum slice length that <b>to_bytes</b> can return.</span></span>
 <span class="line">    <span class="hl-comment">///</span></span>
 <span class="line">    <span class="hl-comment">/// <b>REQUIREMENT</b>: self.to_bytes().len() ≤ Self::MAX_SIZE as usize</span></span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">MAX_SIZE</span>: <span class="hl-id">u32</span>;<span id="max-size-attribute"></span></span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-var">MAX_SIZE</span>: <span class="hl-id">u32</span>;<span id="max-size-attribute"></span></span>
 <span class="line"></span>
 <span class="line">    <span class="hl-comment">/// Whether all values of this type have the same length (equal to Self::MAX_SIZE)</span></span>
 <span class="line">    <span class="hl-comment">/// when serialized. If you are unsure about this flag, set it to <b>false</b>.</span></span>
 <span class="line">    <span class="hl-comment">///</span></span>
 <span class="line">    <span class="hl-comment">/// <b>REQUIREMENT</b>: Self::IS_FIXED_SIZE ⇒ self.to_bytes().len() == Self::MAX_SIZE as usize</span></span>
-<span class="line">    <span class="hl-kw">const</span> <span class="hl-id">IS_FIXED_SIZE</span>: <span class="hl-id">bool</span>;<span id="is-fixed-size-attribute"></span></span>
+<span class="line">    <span class="hl-kw">const</span> <span class="hl-var">IS_FIXED_SIZE</span>: <span class="hl-id">bool</span>;<span id="is-fixed-size-attribute"></span></span>
 <span class="line">}</span>
 </code></pre></div>
 </figure>
@@ -182,7 +182,7 @@ For example, SQL databases do not allow tables to hold other tables as values, a
 Cell’s contents in stable memory updates every time you change the underlying value.</p>
 <figure><label class="margin-toggle" for="mn-cell-interface">⊕</label><input type="checkbox" id="mn-cell-interface" class="margin-toggle"><span class="marginnote">
   The core interface of the <code>Cell</code> stable structure.
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>: <a href="#storable-trait"><code>Storable</code></a>, <span class="hl-id">M</span>: <a href="#memory"><code>Memory</code></a>&gt; <span class="hl-kw">struct</span> <span class="hl-typedef">Cell</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">M</span>&gt; {</span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>: <span class="hl-id"><a href="#storable-trait"><code>Storable</code></a></span>, <span class="hl-id">M</span>: <span class="hl-id"><a href="#memory"><code>Memory</code></a></span>&gt; <span class="hl-id">Cell</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">M</span>&gt; {</span>
 <span class="line">    <span class="hl-comment">/// Returns the current cell value.</span></span>
 <span class="line">    <span class="hl-comment">/// Complexity: O(1).</span></span>
 <span class="line">    <span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-defun">get</span>(&amp;<span class="hl-kw">self</span>) -&gt; <span class="hl-id">Option</span>&lt;&amp;<span class="hl-id">T</span>&gt;;</span>
@@ -212,7 +212,7 @@ If all the values are the same size, the vector implementation uses <a href="#ma
 This reduction is primarily helpful for vectors of primitives (e.g., <code>StableVec&lt;u64&gt;</code>).</p>
 <figure><label class="margin-toggle" for="mn-vec-interface">⊕</label><input type="checkbox" id="mn-vec-interface" class="margin-toggle"><span class="marginnote">
   The core interface of the <code>Vec</code> stable structure.
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>: <a href="#storable-types"><code>BoundedStorable</code></a>, <span class="hl-id">Data</span>: <a href="#memory"><code>Memory</code></a>&gt; <span class="hl-kw">struct</span> <span class="hl-typedef">Vec</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Memory</span>&gt; {</span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>: <span class="hl-id"><a href="#storable-types"><code>BoundedStorable</code></a></span>, <span class="hl-id">Data</span>: <span class="hl-id"><a href="#memory"><code>Memory</code></a></span>&gt; <span class="hl-id">Vec</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Data</span>&gt; {</span>
 <span class="line">    <span class="hl-comment">/// Adds a new item at the vector's back.</span></span>
 <span class="line">    <span class="hl-comment">/// Complexity: O(T::MAX_SIZE).</span></span>
 <span class="line">    <span class="hl-kw">pub</span> <span class="hl-kw">fn</span> <span class="hl-defun">push</span>(&amp;<span class="hl-kw">self</span>, <span class="hl-var">item</span>: &amp;<span class="hl-id">T</span>) -&gt; <span class="hl-id">Result</span>&lt;<span class="hl-id">usize</span>, <span class="hl-id">GrowFailed</span>&gt;;</span>
@@ -249,11 +249,11 @@ The log requires two memories: the <em>index</em> storing entry offsets and the 
 The number of instructions needed to access old and append new entries does not depend on the number of items in the log, only on the entry size.</p>
 <figure><label class="margin-toggle" for="mn-log-interface">⊕</label><input type="checkbox" id="mn-log-interface" class="margin-toggle"><span class="marginnote">
   The core interface of the <code>Log</code> stable structure.
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Index</span>, <span class="hl-id">Data</span>&gt; <span class="hl-kw">struct</span> <span class="hl-typedef">Log</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Index</span>, <span class="hl-id">Data</span>&gt;</span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Index</span>, <span class="hl-id">Data</span>&gt; <span class="hl-id">Log</span>&lt;<span class="hl-id">T</span>, <span class="hl-id">Index</span>, <span class="hl-id">Data</span>&gt;</span>
 <span class="line"><span class="hl-kw">where</span></span>
-<span class="line">  <span class="hl-id">T</span>: <a href="#storable-trait"><code>Storable</code></a>,</span>
-<span class="line">  <span class="hl-id">Index</span>: <a href="#memory"><code>Memory</code></a>,</span>
-<span class="line">  <span class="hl-id">Data</span>: <a href="#memory"><code>Memory</code></a>,</span>
+<span class="line">  <span class="hl-id">T</span>: <span class="hl-id"><a href="#storable-trait"><code>Storable</code></a></span>,</span>
+<span class="line">  <span class="hl-id">Index</span>: <span class="hl-id"><a href="#memory"><code>Memory</code></a></span>,</span>
+<span class="line">  <span class="hl-id">Data</span>: <span class="hl-id"><a href="#memory"><code>Memory</code></a></span>,</span>
 <span class="line">{</span>
 <span class="line">    <span class="hl-comment">/// Adds a new entry to the log.</span></span>
 <span class="line">    <span class="hl-comment">/// Complexity: O(entry size).</span></span>
@@ -294,11 +294,11 @@ The <a href="https://github.com/dfinity/stable-structures/blob/ed2fb6de50e56d2f9
 <p>The interface of stable <code>BTreeMap</code> will look familiar to any seasoned Rust programmer.</p>
 <figure><label class="margin-toggle" for="mn-btreemap-interface">⊕</label><input type="checkbox" id="mn-btreemap-interface" class="margin-toggle"><span class="marginnote">
   The core interface of the <code>BTreeMap</code> stable structure.
-</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">K</span>, <span class="hl-id">V</span>, <span class="hl-id">M</span>&gt; <span class="hl-kw">struct</span> <span class="hl-typedef">BTreeMap</span>&lt;<span class="hl-id">K</span>, <span class="hl-id">V</span>, <span class="hl-id">M</span>&gt;</span>
+</span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">K</span>, <span class="hl-id">V</span>, <span class="hl-id">M</span>&gt; <span class="hl-id">BTreeMap</span>&lt;<span class="hl-id">K</span>, <span class="hl-id">V</span>, <span class="hl-id">M</span>&gt;</span>
 <span class="line"><span class="hl-kw">where</span></span>
-<span class="line">  <span class="hl-id">K</span>: <a href="#bounded-storable-trait"><code>BoundedStorable</code></a> + <span class="hl-id">Ord</span> + <span class="hl-id">Clone</span>,</span>
-<span class="line">  <span class="hl-id">V</span>: <a href="#bounded-storable-trait"><code>BoundedStorable</code></a>,</span>
-<span class="line">  <span class="hl-id">M</span>: <a href="#memory"><code>Memory</code></a>,</span>
+<span class="line">  <span class="hl-id">K</span>: <span class="hl-id"><a href="#bounded-storable-trait"><code>BoundedStorable</code></a></span> + <span class="hl-id">Ord</span> + <span class="hl-id">Clone</span>,</span>
+<span class="line">  <span class="hl-id">V</span>: <span class="hl-id"><a href="#bounded-storable-trait"><code>BoundedStorable</code></a></span>,</span>
+<span class="line">  <span class="hl-id">M</span>: <span class="hl-id"><a href="#memory"><code>Memory</code></a></span>,</span>
 <span class="line">{</span>
 <span class="line">    <span class="hl-comment">/// Adds a new entry to the map.</span></span>
 <span class="line">    <span class="hl-comment">/// Complexity: O(log(N) * K::MAX_SIZE + V::MAX_SIZE).</span></span>
@@ -339,9 +339,9 @@ The <a href="https://github.com/dfinity/stable-structures/blob/ed2fb6de50e56d2f9
 <span class="line">  <span class="hl-var">principal</span>: <span class="hl-id">Principal</span>,</span>
 <span class="line">) -&gt; <span class="hl-kw">impl</span> <span class="hl-id">Iterator</span>&lt;<span class="hl-id">Item</span> = (<span class="hl-id">Subaccount</span>, <span class="hl-id">Tokens</span>)&gt; + '<span class="hl-id">_</span> {</span>
 <span class="line">  <span class="hl-id">balance_map</span></span>
-<span class="line">    .<b>range</b>((<span class="hl-id">principal</span>, <span class="hl-id">Subaccount</span>::<span class="hl-id">default</span>())..)</span>
-<span class="line">    .<span class="hl-id">take_while</span>(|((<span class="hl-id">p</span>, <span class="hl-id">_</span>), )| <span class="hl-id">p</span> == <span class="hl-id">principal</span>)</span>
-<span class="line">    .<span class="hl-id">map</span>(|((<span class="hl-id">_</span>, <span class="hl-id">s</span>), <span class="hl-id">t</span>)| (<span class="hl-id">s</span>, <span class="hl-id">t</span>))</span>
+<span class="line">    .<span class="hl-id"><b>range</b></span>((<span class="hl-id">principal</span>, <span class="hl-id">Subaccount</span>::<span class="hl-id">default</span>())..)</span>
+<span class="line">    .<span class="hl-id">take_while</span>(|((<span class="hl-id">p</span>, _), )| <span class="hl-id">p</span> == <span class="hl-id">principal</span>)</span>
+<span class="line">    .<span class="hl-id">map</span>(|((_, <span class="hl-id">s</span>), <span class="hl-id">t</span>)| (<span class="hl-id">s</span>, <span class="hl-id">t</span>))</span>
 <span class="line">}</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">/// Selects a transaction range for the specified principal.</span></span>
@@ -352,9 +352,9 @@ The <a href="https://github.com/dfinity/stable-structures/blob/ed2fb6de50e56d2f9
 <span class="line">  <span class="hl-var">len</span>: <span class="hl-id">usize</span>,</span>
 <span class="line">) -&gt; <span class="hl-kw">impl</span> <span class="hl-id">Iterator</span>&lt;<span class="hl-id">Item</span> = <span class="hl-id">Transaction</span>&gt; + '<span class="hl-id">_</span> {</span>
 <span class="line">  <span class="hl-id">tx_index</span></span>
-<span class="line">    .<b>range</b>((<span class="hl-id">principal</span>, <span class="hl-id">start</span>)..)</span>
+<span class="line">    .<span class="hl-id"><b>range</b></span>((<span class="hl-id">principal</span>, <span class="hl-id">start</span>)..)</span>
 <span class="line">    .<span class="hl-id">take</span>(<span class="hl-id">len</span>)</span>
-<span class="line">    .<span class="hl-id">map</span>(|((<span class="hl-id">_</span>, <span class="hl-id">_</span>), <span class="hl-id">tx</span>)| <span class="hl-id">tx</span>)</span>
+<span class="line">    .<span class="hl-id">map</span>(|((_, _), <span class="hl-id">tx</span>)| <span class="hl-id">tx</span>)</span>
 <span class="line">}</span>
 </code></pre></div>
 </figure>
@@ -379,8 +379,8 @@ This approach reminds me of the way we organize tables in relational databases.<
 <span class="line"><span class="hl-kw">use</span> <span class="hl-id">std</span>::<span class="hl-id">cell</span>::<span class="hl-id">RefCell</span>;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-id">thread_local</span>! {</span>
-<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">USERS</span>: <span class="hl-id">RefCell</span>&lt;<a href="#stable-btree"><code>StableBTreeMap</code></a>&lt;<span class="hl-id">UserId</span>, <span class="hl-id">User</span>, <a href="#default-memory-impl"><code>DefaultMemoryImpl</code></a>&gt;&gt; =</span>
-<span class="line">    <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableBTreeMap</span>::<span class="hl-id">init</span>(<span class="hl-id">DefaultMemoryImpl</span>::<span class="hl-id">default</span>()));</span>
+<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">USERS</span>: <span class="hl-id">RefCell</span>&lt;<span class="hl-id"><a href="#stable-btree"><code>StableBTreeMap</code></a></span>&lt;<span class="hl-id">UserId</span>, <span class="hl-id">User</span>, <span class="hl-id"><a href="#default-memory-impl"><code>DefaultMemoryImpl</code></a></span>&gt;&gt; =</span>
+<span class="line">    <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableBTreeMap</span>::<span class="hl-id">init</span>(<span class="hl-id">DefaultMemoryImpl</span>::default()));</span>
 <span class="line">}</span>
 </code></pre></div>
 </figure>
@@ -456,17 +456,17 @@ I also implement <a href="https://doc.rust-lang.org/std/ops/trait.Deref.html"><c
 <span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">deref</span>(&amp;<span class="hl-kw">self</span>) -&gt; &amp;<span class="hl-kw">Self</span>::<span class="hl-id">Target</span> { &amp;<span class="hl-kw">self</span>.0 }</span>
 <span class="line">}</span>
 <span class="line"></span>
-<span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>&gt; <a href="#storable-trait"><code>Storable</code></a> <span class="hl-kw">for</span> <span class="hl-id">Cbor</span>&lt;<span class="hl-id">T</span>&gt;</span>
+<span class="line"><span class="hl-kw">impl</span>&lt;<span class="hl-id">T</span>&gt; <span class="hl-id"><a href="#storable-trait"><code>Storable</code></a></span> <span class="hl-kw">for</span> <span class="hl-id">Cbor</span>&lt;<span class="hl-id">T</span>&gt;</span>
 <span class="line"><span class="hl-kw">where</span> <span class="hl-id">T</span>: <span class="hl-id">serde</span>::<span class="hl-id">Serialize</span> + <span class="hl-id">serde</span>::<span class="hl-id">de</span>::<span class="hl-id">DeserializeOwned</span></span>
 <span class="line">{</span>
 <span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">to_bytes</span>(&amp;<span class="hl-kw">self</span>) -&gt; <span class="hl-id">Cow</span>&lt;[<span class="hl-id">u8</span>]&gt; {</span>
 <span class="line">    <span class="hl-kw">let</span> <span class="hl-kw">mut</span> <span class="hl-var">buf</span> = <span class="hl-id">vec</span>![];</span>
-<span class="line">    <a href="https://docs.rs/ciborium/0.2.0/ciborium/ser/fn.into_writer.html"><code>ciborium::ser::into_writer</code></a>(&amp;<span class="hl-kw">self</span>.0, &amp;<span class="hl-kw">mut</span> <span class="hl-id">buf</span>).<span class="hl-id">unwrap</span>();</span>
+<span class="line">    <a href="https://docs.rs/ciborium/0.2.0/ciborium/ser/fn.into_writer.html"><code><span class="hl-id">ciborium</span>::<span class="hl-id">ser</span>::<span class="hl-id">into_writer</span></code></a>(&amp;<span class="hl-kw">self</span>.0, &amp;<span class="hl-kw">mut</span> <span class="hl-id">buf</span>).<span class="hl-id">unwrap</span>();</span>
 <span class="line">    <span class="hl-id">Cow</span>::<span class="hl-id">Owned</span>(<span class="hl-id">buf</span>)</span>
 <span class="line">  }</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-kw">fn</span> <span class="hl-defun">from_bytes</span>(<span class="hl-var">bytes</span>: <span class="hl-id">Cow</span>&lt;[<span class="hl-id">u8</span>]&gt;) -&gt; <span class="hl-kw">Self</span> {</span>
-<span class="line">    <span class="hl-kw">Self</span>(<a href="https://docs.rs/ciborium/0.2.0/ciborium/de/fn.from_reader.html"><code>ciborium::de::from_reader</code></a>(<span class="hl-id">bytes</span>.<span class="hl-id">as_ref</span>()).<span class="hl-id">unwrap</span>())</span>
+<span class="line">    <span class="hl-kw">Self</span>(<a href="https://docs.rs/ciborium/0.2.0/ciborium/de/fn.from_reader.html"><code><span class="hl-id">ciborium</span>::<span class="hl-id">de</span>::<span class="hl-id">from_reader</span></code></a>(<span class="hl-id">bytes</span>.<span class="hl-id">as_ref</span>()).<span class="hl-id">unwrap</span>())</span>
 <span class="line">  }</span>
 <span class="line">}</span>
 </code></pre></div>
@@ -474,39 +474,39 @@ I also implement <a href="https://doc.rust-lang.org/std/ops/trait.Deref.html"><c
 Note the use of <a href="#restricted-memory"><code>RestrictedMemory</code></a> to split the canister memory into two non-intersecting regions and <a href="#memory-manager"><code>MemoryManager</code></a> (abbreviated as <code>MM</code>) to interleave multiple data structures in the second region.</p>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-comment">// NOTE: ensure that all memory ids are unique and</span></span>
 <span class="line"><span class="hl-comment">// do not change across upgrades!</span></span>
-<span class="line"><span class="hl-kw">const</span> <span class="hl-id">BALANCES_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(0);</span>
-<span class="line"><span class="hl-kw">const</span> <span class="hl-id">LOG_INDX_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(1);</span>
-<span class="line"><span class="hl-kw">const</span> <span class="hl-id">LOG_DATA_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(2);</span>
+<span class="line"><span class="hl-kw">const</span> <span class="hl-var">BALANCES_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(0);</span>
+<span class="line"><span class="hl-kw">const</span> <span class="hl-var">LOG_INDX_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(1);</span>
+<span class="line"><span class="hl-kw">const</span> <span class="hl-var">LOG_DATA_MEM_ID</span>: <span class="hl-id">MemoryId</span> = <span class="hl-id">MemoryId</span>::<span class="hl-id">new</span>(2);</span>
 <span class="line"></span>
 <span class="line"><span class="hl-comment">// NOTE: we allocate the first 16 pages (about 2 MiB) of the</span></span>
 <span class="line"><span class="hl-comment">// canister memory for the metadata.</span></span>
-<span class="line"><span class="hl-kw">const</span> <span class="hl-id">METADATA_PAGES</span>: <span class="hl-id">u64</span> = 16;</span>
+<span class="line"><span class="hl-kw">const</span> <span class="hl-var">METADATA_PAGES</span>: <span class="hl-id">u64</span> = 16;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">type</span> <span class="hl-typedef">RM</span> = <span class="hl-id">RestrictedMemory</span>&lt;<span class="hl-id">DefMem</span>&gt;;</span>
 <span class="line"><span class="hl-kw">type</span> <span class="hl-typedef">VM</span> = <span class="hl-id">VirtualMemory</span>&lt;<span class="hl-id">RM</span>&gt;;</span>
 <span class="line"></span>
 <span class="line"><span class="hl-id">thread_local</span>! {</span>
-<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">METADATA</span>: <span class="hl-id">RefCell</span>&lt;<a href="#stable-cell"><code>StableCell</code></a>&lt;<span class="hl-id">Cbor</span>&lt;<span class="hl-id">Option</span>&lt;<span class="hl-id">Metadata</span>&gt;&gt;, <span class="hl-id">RM</span>&gt;&gt; =</span>
+<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">METADATA</span>: <span class="hl-id">RefCell</span>&lt;<span class="hl-id"><a href="#stable-cell"><code>StableCell</code></a></span>&lt;<span class="hl-id">Cbor</span>&lt;<span class="hl-id">Option</span>&lt;<span class="hl-id">Metadata</span>&gt;&gt;, <span class="hl-id">RM</span>&gt;&gt; =</span>
 <span class="line">    <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableCell</span>::<span class="hl-id">init</span>(</span>
-<span class="line">        <span class="hl-id">RM</span>::<span class="hl-id">new</span>(<span class="hl-id">DefMem</span>::<span class="hl-id">default</span>(), 0..<span class="hl-id">METADATA_PAGES</span>),</span>
-<span class="line">        <span class="hl-id">Cbor</span>::<span class="hl-id">default</span>(),</span>
+<span class="line">        <span class="hl-id">RM</span>::<span class="hl-id">new</span>(<span class="hl-id">DefMem</span>::default(), 0..<span class="hl-id">METADATA_PAGES</span>),</span>
+<span class="line">        <span class="hl-id">Cbor</span>::default(),</span>
 <span class="line">      ).<span class="hl-id">expect</span>(<span class="hl-str">&quot;failed to initialize the metadata cell&quot;</span>)</span>
 <span class="line">    );</span>
 <span class="line"></span>
 <span class="line">  <span class="hl-kw">static</span> <span class="hl-id">MEMORY_MANAGER</span>: <span class="hl-id">RefCell</span>&lt;<span class="hl-id">MM</span>&lt;<span class="hl-id">RM</span>&gt;&gt; = <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(</span>
-<span class="line">    <span class="hl-id">MM</span>::<span class="hl-id">init</span>(<span class="hl-id">RM</span>::<span class="hl-id">new</span>(<span class="hl-id">DefMem</span>::<span class="hl-id">default</span>(), <span class="hl-id">METADATA_PAGES</span>..<span class="hl-id">u64</span>::<span class="hl-id">MAX</span>))</span>
+<span class="line">    <span class="hl-id">MM</span>::<span class="hl-id">init</span>(<span class="hl-id">RM</span>::<span class="hl-id">new</span>(<span class="hl-id">DefMem</span>::default(), <span class="hl-id">METADATA_PAGES</span>..<span class="hl-id">u64</span>::<span class="hl-id">MAX</span>))</span>
 <span class="line">  );</span>
 <span class="line"></span>
-<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">BALANCES</span>: <span class="hl-id">RefCell</span>&lt;<a href="#stable-btree"><code>StableBTreeMap</code></a>&lt;<span class="hl-id">Account</span>, <span class="hl-id">Amount</span>, <span class="hl-id">VM</span>&gt;&gt; =</span>
+<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">BALANCES</span>: <span class="hl-id">RefCell</span>&lt;<span class="hl-id"><a href="#stable-btree"><code>StableBTreeMap</code></a></span>&lt;<span class="hl-id">Account</span>, <span class="hl-id">Amount</span>, <span class="hl-id">VM</span>&gt;&gt; =</span>
 <span class="line">    <span class="hl-id">MEMORY_MANAGER</span>.<span class="hl-id">with</span>(|<span class="hl-id">mm</span>| {</span>
-<span class="line">      <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableBTreeMap</span>::<span class="hl-id">init</span>(<span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<b>BALANCES_MEM_ID</b>)))</span>
+<span class="line">      <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableBTreeMap</span>::<span class="hl-id">init</span>(<span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<span class="hl-id"><b>BALANCES_MEM_ID</b></span>)))</span>
 <span class="line">    });</span>
 <span class="line"></span>
-<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">TX_LOG</span>: <span class="hl-id">RefCell</span>&lt;<a href="#stable-log"><code>StableLog</code></a>&lt;<span class="hl-id">Cbor</span>&lt;<span class="hl-id">Tx</span>&gt;, <span class="hl-id">VM</span>, <span class="hl-id">VM</span>&gt;&gt; =</span>
+<span class="line">  <span class="hl-kw">static</span> <span class="hl-id">TX_LOG</span>: <span class="hl-id">RefCell</span>&lt;<span class="hl-id"><a href="#stable-log"><code>StableLog</code></a></span>&lt;<span class="hl-id">Cbor</span>&lt;<span class="hl-id">Tx</span>&gt;, <span class="hl-id">VM</span>, <span class="hl-id">VM</span>&gt;&gt; =</span>
 <span class="line">    <span class="hl-id">MEMORY_MANAGER</span>.<span class="hl-id">with</span>(|<span class="hl-id">mm</span>| {</span>
 <span class="line">      <span class="hl-id">RefCell</span>::<span class="hl-id">new</span>(<span class="hl-id">StableLog</span>::<span class="hl-id">init</span>(</span>
-<span class="line">        <span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<b>LOG_INDX_MEM_ID</b>),</span>
-<span class="line">        <span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<b>LOG_DATA_MEM_ID</b>),</span>
+<span class="line">        <span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<span class="hl-id"><b>LOG_INDX_MEM_ID</b></span>),</span>
+<span class="line">        <span class="hl-id">mm</span>.<span class="hl-id">borrow</span>().<span class="hl-id">get</span>(<span class="hl-id"><b>LOG_DATA_MEM_ID</b></span>),</span>
 <span class="line">      ).<span class="hl-id">expect</span>(<span class="hl-str">&quot;failed to initialize the tx log&quot;</span>))</span>
 <span class="line">    });</span>
 <span class="line">}</span>

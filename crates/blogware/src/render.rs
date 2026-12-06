@@ -8,7 +8,6 @@ use rftex_doc::document::{
     Block, ColSpec, HighlightRole, Inline, ListStyle, Table, TableCell, TableRow,
 };
 
-use crate::highlight;
 use crate::html::{class_if_any, Html};
 use crate::mathml;
 
@@ -413,8 +412,9 @@ pub fn render_block(h: &mut Html, ctx: Ctx, block: &Block, wrap_images: bool) {
             render_blocks(h, ctx, body);
         }
         Block::CodeBlock { classes, body } => {
-            let content = highlight::highlight(classes, body.clone());
-            source_block(h, classes, |h| code_lines(h, ctx, &content));
+            let highlighted = rftex_code::highlight(classes, body);
+            let body = highlighted.as_deref().unwrap_or(body);
+            source_block(h, classes, |h| code_lines(h, ctx, body));
         }
         Block::VerbatimBlock { classes, text } => {
             source_block(h, classes, |h| {
