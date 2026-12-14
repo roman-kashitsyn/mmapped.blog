@@ -26,7 +26,7 @@ and <code>preorder</code> is a <a href="https://en.wikipedia.org/wiki/Tree_trave
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-tree-example">⊕</label><input type="checkbox" id="mn-tree-example" class="margin-toggle"><span class="marginnote">
   A tree corresponding to inputs <code>inorder = A P L J K Q F U N</code> and <code>preorder = Q P A J L K U F N</code>.
   We will use this tree as our primary example throughout the article.
-</span><p class="svg"><img src="/images/07-problem-tree.svg"></p>
+</span><p class="svg"><img src="/images/07-problem-tree.svg" alt=""></p>
 </figure>
 </section>
 <section><h2 id="vectorizing-the-problem"><a href="#vectorizing-the-problem">Vectorizing the problem</a></h2>
@@ -41,7 +41,7 @@ A primitive J operation, dyadic <a href="https://code.jsoftware.com/wiki/Vocabul
 </code></pre></div>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-tree-perm">⊕</label><input type="checkbox" id="mn-tree-perm" class="margin-toggle"><span class="marginnote">
   The example tree after we changed node labels to be integers corresponding to the in-order traversal.
-</span><p class="svg"><img src="/images/07-problem-tree-digits.svg"></p>
+</span><p class="svg"><img src="/images/07-problem-tree-digits.svg" alt=""></p>
 </figure>
 <p>The next step is to decide on the tree representation.
 There are two popular representations in the array community: depth vector and parent vector.</p>
@@ -150,7 +150,7 @@ After adding a node index to the vector, we descend into the left child (if ther
 That left child will always follow the parent in the pre-order vector.
 Left children have indices lower than the index of their parent because we assign indices according to in-order traversal.
 A simple pattern emerges: if we see numbers <span class="math">a</span> and <span class="math">b</span> next to each other, and <span class="math">a &gt; b</span>, then <span class="math">a</span> is the parent of <span class="math">b</span>.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-left-children">⊕</label><input type="checkbox" id="mn-left-children" class="margin-toggle"><span class="marginnote">The left children follow a pattern in a pre-order vector: whenever a smaller node index follows a larger one, the larger index must be the parent of the smaller.</span><p class="svg"><img src="/images/07-left-children.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-left-children">⊕</label><input type="checkbox" id="mn-left-children" class="margin-toggle"><span class="marginnote">The left children follow a pattern in a pre-order vector: whenever a smaller node index follows a larger one, the larger index must be the parent of the smaller.</span><p class="svg"><img src="/images/07-left-children.svg" alt=""></p>
 </figure>
 <p>Let us put this observation into code.
 We shift the input vector to the right, filling the space on the left with the first value in the vector (the root node).
@@ -181,7 +181,7 @@ We then compute <span class="math">Shifted × (T ≤ Shifted)</span>.</p>
 <p>To find the parents of the right children, we have to look closely at the pre-order vector again.
 When we construct the vector, we first append the parent, follow the whole left subtree, and then goes the right child.
 All nodes in the left subtree have indices smaller than the parent, and the right child has an index larger than the parent.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-left-children">⊕</label><input type="checkbox" id="mn-left-children" class="margin-toggle"><span class="marginnote">The right children follow a pattern in a pre-order vector: their parent node is the largest index earlier in the vector smaller than their index.</span><p class="svg"><img src="/images/07-right-children.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-right-children">⊕</label><input type="checkbox" id="mn-right-children" class="margin-toggle"><span class="marginnote">The right children follow a pattern in a pre-order vector: their parent node is the largest index earlier in the vector smaller than their index.</span><p class="svg"><img src="/images/07-right-children.svg" alt=""></p>
 </figure>
 <p>This observation gives us an algorithm: we need to find the largest value to the left smaller than the node for each position in the array.
 The simplest way to express this algorithm in J is to use the <a href="https://code.jsoftware.com/wiki/Vocabulary/bslash"><code>}</code></a> adverb (prefix scan).
@@ -267,7 +267,7 @@ We handle those subtrees recursively, assigning <span class="math">P</span> as t
 The first node in the array is the root, <code>5</code>.
 It divides the rest of the vector into two sections forming the left and the right subtrees correspondingly: nodes <code>0 1 2 3 4</code> (five nodes in total) and nodes <code>6 7 8</code> (three nodes in total).
 We can compute these subtrees recursively and assign <code>5</code> as the root of these subtrees.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-loop-solution">⊕</label><input type="checkbox" id="mn-loop-solution" class="margin-toggle"><span class="marginnote">The run of the recursive parent search algorithm for the first two layers of the example tree.</span><p class="svg"><img src="/images/07-loop-solution.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-loop-solution">⊕</label><input type="checkbox" id="mn-loop-solution" class="margin-toggle"><span class="marginnote">The run of the recursive parent search algorithm for the first two layers of the example tree.</span><p class="svg"><img src="/images/07-loop-solution.svg" alt=""></p>
 </figure>
 <figure><label class="margin-toggle" for="mn-loop-solution-code">⊕</label><input type="checkbox" id="mn-loop-solution-code" class="margin-toggle"><span class="marginnote">
     A C implementation of the recursive algorithm for computing the parent vector.

@@ -239,7 +239,7 @@ When we construct the vector, we first append the parent, follow the whole left 
 All nodes in the left subtree have indices smaller than the parent, and the right child has an index larger than the parent.
 
 \begin{figure}[grayscale-diagram]
-  \marginnote{mn-left-children}{The right children follow a pattern in a pre-order vector: their parent node is the largest index earlier in the vector smaller than their index.}
+  \marginnote{mn-right-children}{The right children follow a pattern in a pre-order vector: their parent node is the largest index earlier in the vector smaller than their index.}
   \includegraphics{/images/07-right-children.svg}
 \end{figure}
 

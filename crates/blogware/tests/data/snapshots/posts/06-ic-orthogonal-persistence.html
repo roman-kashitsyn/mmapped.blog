@@ -105,7 +105,7 @@ A page delta is a <a href="https://en.wikipedia.org/wiki/Persistent_data_structu
   Snapshots of an actor memory over several execution rounds.
   Dotted pages represent pages inherited from the checkpoint, dotted vertical lines—message execution boundaries, bold shapes—page deltas.
   Note that the system shares the contents of dirtied page among snapshots.
-</span><p class="svg"><img src="/images/06-snapshot-deltas.svg"></p>
+</span><p class="svg"><img src="/images/06-snapshot-deltas.svg" alt=""></p>
 </figure>
 <p>The runtime uses page maps in the following way:
 </p>
@@ -216,7 +216,7 @@ As the actor executes the <code>replace</code> function, the following events oc
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-mm-states">⊕</label><input type="checkbox" id="mn-mm-states" class="margin-toggle"><span class="marginnote">
   States of the memory mapping during <code>replace</code> function execution.
   Rectangles represent memory pages, hollow arrows—reads, solid arrows—writes.
-</span><p class="svg"><img src="/images/06-memory-mapping-states.svg"></p>
+</span><p class="svg"><img src="/images/06-memory-mapping-states.svg" alt=""></p>
 </figure>
 <p>The signal handler approach is quite efficient in practice, and we can optimize it further:
 </p>

@@ -33,7 +33,7 @@ The Internet Identity canister stores these associations and presents a consiste
     The user can attach one or more authentication devices to the anchor.
     The Internet Identity system allows users to log into DApps that support the authentication protocol.
     The DApps will see the same user identity (also known as the <a href="https://internetcomputer.org/docs/current/references/ic-interface-spec/#principal">principal</a>) consistently, regardless of which device the user used for authentication.
-  </span><p class="svg"><img src="/images/11-ii-model.svg"></p>
+  </span><p class="svg"><img src="/images/11-ii-model.svg" alt=""></p>
 </figure>
 <p>The Internet Identity service maintains three core data structures:
 </p>
@@ -50,7 +50,7 @@ Most canister work around this issue by using <a href="https://internetcomputer.
     The conventional model of canister <a href="https://internetcomputer.org/docs/current/references/ic-interface-spec/#system-api-upgrades">code upgrades</a>.
     In the pre-upgrade hook, the canister marshals its data into stable memory storage.
     In the post-upgrade hook, the canister unmarshals the contents of stable memory to reconstruct the convenient data representation.
-  </span><p class="svg"><img src="/images/11-conventional-upgrade.svg"></p>
+  </span><p class="svg"><img src="/images/11-conventional-upgrade.svg" alt=""></p>
 </figure>
 <p>This upgrade model works well for canisters that hold little data, usually up to a few hundred megabytes (the exact limit depends on the encoding scheme).
 However, if the state grows too large for the persistence roundtrip to fit into the upgrade <a href="/posts/01-effective-rust-canisters.html#instruction-counter">instruction limit</a>, upgrading the canister might become complicated or impossible.</p>
@@ -80,7 +80,7 @@ The post-upgrade hook does little work besides reading and validating a few byte
     The Internet Identity storage model.
     The anchor data lives directly in stable memory.
     The pre-upgrade is unnecessary; the post-upgrade hook does little work.
-  </span><p class="svg"><img src="/images/11-ii-upgrade-model.svg"></p>
+  </span><p class="svg"><img src="/images/11-ii-upgrade-model.svg" alt=""></p>
 </figure>
 <h3 id="ii-memory-layout"><a href="#ii-memory-layout">The memory layout</a></h3>
 <p>The Internet Identity canister divides the stable memory space into non-overlapping sections.
@@ -90,7 +90,7 @@ The rest of the memory is an array of <em>entries</em>; each entry corresponds t
     The Internet Identity stable memory layout.
     The system reserves the first 512 bytes for static configuration and divides the rest into 2KiB blocks.
     Each such block holds data associated with a single anchor.
-   </span><p class="svg"><img src="/images/11-ii-layout.svg"></p>
+   </span><p class="svg"><img src="/images/11-ii-layout.svg" alt=""></p>
 </figure>
 <p>The size of the header section is 512 bytes; the layout reserves most of this space for future extensions.
 The following is the list of all header fields as of October 2022:

@@ -95,7 +95,11 @@ fn wrap(h: &mut Html, ctx: Ctx, tag: &str, class: Option<&str>, body: &[Inline])
 
 fn image(h: &mut Html, classes: &[String], src: &str) {
     let classes = classes.join(" ");
-    h.open_opt("img", &[class_if_any(&classes), Some(("src", src))]);
+    // The markup has no alt text, so the image is decorative to a screen reader.
+    h.open_opt(
+        "img",
+        &[class_if_any(&classes), Some(("src", src)), Some(("alt", ""))],
+    );
 }
 
 pub fn render_inline(h: &mut Html, ctx: Ctx, inline: &Inline) {
@@ -165,8 +169,9 @@ pub fn render_inline(h: &mut Html, ctx: Ctx, inline: &Inline) {
         Inline::Anchor(id) => {
             h.elem("span", &[("id", id)], |_| {});
         }
+        // An <hr> may not appear inside a paragraph or a listing.
         Inline::HorizontalRule => {
-            h.open("hr", &[]);
+            h.elem("span", &[("class", "hr"), ("role", "separator")], |_| {});
         }
         Inline::CircledRef(n) => {
             let glyph = circled_glyph(*n);
@@ -245,21 +250,94 @@ pub fn render_inline(h: &mut Html, ctx: Ctx, inline: &Inline) {
 
 // ----------------------------------------------------------------- blocks
 
-/// The lines of a code listing, each in a span. The content is rendered
-/// first and split after, so a span that crosses a line break is cut in two
-/// with unbalanced tags; browsers repair them.
+/// Renders the lines of a code listing, each in a span.
 fn code_lines(h: &mut Html, ctx: Ctx, content: &[Inline]) {
-    let rendered = inlines_to_string(ctx, content);
-    let mut lines: Vec<&str> = rendered.split('\n').collect();
+    let mut lines = split_lines(content);
     // A final line break does not start another line.
-    if lines.last() == Some(&"") {
+    if lines.last().is_some_and(Vec::is_empty) {
         lines.pop();
     }
     for line in lines {
-        h.elem("span", &[("class", "line")], |h| {
-            h.raw(line);
-        });
+        h.elem("span", &[("class", "line")], |h| render_inlines(h, ctx, &line));
         h.nl();
+    }
+}
+
+/// Splits the inlines of a code listing into lines.
+/// A styled inline that crosses a line break becomes one inline on each line,
+/// so every line holds balanced tags.
+fn split_lines(inlines: &[Inline]) -> Vec<Vec<Inline>> {
+    let mut lines = vec![Vec::new()];
+    for inline in inlines {
+        let mut pieces = inline_lines(inline).into_iter();
+        if let (Some(first), Some(line)) = (pieces.next(), lines.last_mut()) {
+            line.extend(first);
+        }
+        lines.extend(pieces);
+    }
+    lines
+}
+
+/// Splits one inline of a code listing into lines.
+fn inline_lines(inline: &Inline) -> Vec<Vec<Inline>> {
+    if let Inline::Str(text) = inline {
+        if !text.contains('\n') {
+            return vec![vec![inline.clone()]];
+        }
+        return text
+            .split('\n')
+            .map(|line| match line {
+                "" => Vec::new(),
+                line => vec![Inline::Str(line.to_string())],
+            })
+            .collect();
+    }
+    let mut shell = inline.clone();
+    let Some(body) = listing_body(&mut shell) else {
+        return vec![vec![inline.clone()]];
+    };
+    let lines = split_lines(&std::mem::take(body));
+    if lines.len() == 1 {
+        return vec![vec![inline.clone()]];
+    }
+    lines
+        .into_iter()
+        .map(|line| {
+            if line.is_empty() {
+                return Vec::new();
+            }
+            let mut piece = shell.clone();
+            if let Some(body) = listing_body(&mut piece) {
+                *body = line;
+            }
+            vec![piece]
+        })
+        .collect()
+}
+
+/// Returns the body of an inline whose body is part of the code around it.
+/// Notes have bodies of their own, so they stay whole.
+fn listing_body(inline: &mut Inline) -> Option<&mut Vec<Inline>> {
+    match inline {
+        Inline::Strong(body)
+        | Inline::Emph(body)
+        | Inline::Italic(body)
+        | Inline::Underline(body)
+        | Inline::SmallCaps(body)
+        | Inline::Strikethrough(body)
+        | Inline::Kbd(body)
+        | Inline::Sub(body)
+        | Inline::Sup(body)
+        | Inline::Quotation(body)
+        | Inline::Cite(body)
+        | Inline::Fun(body)
+        | Inline::MathSpan(body)
+        | Inline::Normal(body)
+        | Inline::Code { body, .. }
+        | Inline::Highlighted(_, body)
+        | Inline::Link { body, .. }
+        | Inline::Ref { body, .. } => Some(body),
+        _ => None,
     }
 }
 
@@ -530,7 +608,9 @@ pub fn render_block(h: &mut Html, ctx: Ctx, block: &Block, wrap_images: bool) {
             h.nl();
         }
         Block::Center(body) => {
-            h.elem("center", &[], |h| render_blocks_with(h, ctx, body, false));
+            h.elem("div", &[("class", "center")], |h| {
+                render_blocks_with(h, ctx, body, false)
+            });
             h.nl();
         }
         Block::Figcaption(inlines) => {

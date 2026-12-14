@@ -260,7 +260,7 @@ Let us check how this flow compares to the previous ones:
     Still, there is a possibility that the notification will not get through if the destination is overloaded.
 \end{itemize}
 
-\section{transfer-notify}{Transfer-fetch}
+\section{transfer-fetch}{Transfer-fetch}
 
 The transfer-fetch flow relies on the ability to request details of past transactions from the ledger.
 After I transfer tokens to the shop, specifying the \emph{Invoice ID} as the transaction memo, the ledger issues a unique transaction identifier.

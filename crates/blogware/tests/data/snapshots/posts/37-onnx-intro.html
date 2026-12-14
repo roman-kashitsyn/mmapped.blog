@@ -460,12 +460,12 @@ Nested graphs can reference values from the outer scope.</p>
 <figure><label class="margin-toggle" for="mn-onnx-text-python-snippet">⊕</label><input type="checkbox" id="mn-onnx-text-python-snippet" class="margin-toggle"><span class="marginnote">
   A snippet of Python code that parses <span class="smallcaps">onnx</span> textual syntax and runs the model.
   The model source is in bold.
-</span><div class="source-container"><pre class="source python"><code><span class="line"><em><span class="hl-comment"># /// script</span></span>
-<span class="line"><span class="hl-comment"># dependencies = [</span></span>
-<span class="line"><span class="hl-comment">#   &quot;onnx~=1.17&quot;,</span></span>
-<span class="line"><span class="hl-comment">#   &quot;onnxruntime~=1.18&quot;,</span></span>
-<span class="line"><span class="hl-comment"># ]</span></span>
-<span class="line"><span class="hl-comment"># ///</span></em></span>
+</span><div class="source-container"><pre class="source python"><code><span class="line"><em><span class="hl-comment"># /// script</span></em></span>
+<span class="line"><em><span class="hl-comment"># dependencies = [</span></em></span>
+<span class="line"><em><span class="hl-comment">#   &quot;onnx~=1.17&quot;,</span></em></span>
+<span class="line"><em><span class="hl-comment">#   &quot;onnxruntime~=1.18&quot;,</span></em></span>
+<span class="line"><em><span class="hl-comment"># ]</span></em></span>
+<span class="line"><em><span class="hl-comment"># ///</span></em></span>
 <span class="line"><span class="hl-kw">import</span> <span class="hl-id">tempfile</span></span>
 <span class="line"></span>
 <span class="line"><span class="hl-kw">import</span> <span class="hl-id">numpy</span> <span class="hl-kw">as</span> <span class="hl-id">np</span></span>
@@ -494,12 +494,12 @@ Nested graphs can reference values from the outer scope.</p>
 <span class="line"></span>
 <span class="line"><span class="hl-id">print</span>(</span>
 <span class="line">    <span class="hl-id">run_onnx</span>(</span>
-<span class="line">        <span class="hl-id">parse_onnx</span>(<span class="hl-str">&quot;&quot;&quot;</span><b></span>
-<span class="line"><span class="hl-str">    &lt;ir_version: 7, opset_import: [&quot;&quot;: 21]&gt;</span></span>
-<span class="line"><span class="hl-str">    Square (float[N] X) =&gt; (float[N] Out) {</span></span>
-<span class="line"><span class="hl-str">        Out = Mul(X, X)</span></span>
-<span class="line"><span class="hl-str">    }</span></span>
-<span class="line"><span class="hl-str">    </span></b><span class="hl-str">&quot;&quot;&quot;</span>),</span>
+<span class="line">        <span class="hl-id">parse_onnx</span>(<span class="hl-str">&quot;&quot;&quot;</span></span>
+<span class="line"><b><span class="hl-str">    &lt;ir_version: 7, opset_import: [&quot;&quot;: 21]&gt;</span></b></span>
+<span class="line"><b><span class="hl-str">    Square (float[N] X) =&gt; (float[N] Out) {</span></b></span>
+<span class="line"><b><span class="hl-str">        Out = Mul(X, X)</span></b></span>
+<span class="line"><b><span class="hl-str">    }</span></b></span>
+<span class="line"><b><span class="hl-str">    </span></b><span class="hl-str">&quot;&quot;&quot;</span>),</span>
 <span class="line">        <span class="hl-id">inputs</span>={<span class="hl-str">&quot;X&quot;</span>: <span class="hl-id">np</span>.<span class="hl-id">array</span>([1.0, 2.0, 3.0], <span class="hl-id">dtype</span>=<span class="hl-id">np</span>.<span class="hl-id">float32</span>)},</span>
 <span class="line">        <span class="hl-id">outputs</span>=[<span class="hl-str">&quot;Out&quot;</span>],</span>
 <span class="line">    )</span>

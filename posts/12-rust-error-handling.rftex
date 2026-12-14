@@ -165,7 +165,7 @@ pub fn frobnicate(n: u64) -> String { /* \ldots  */ }
 Feel free to use panics and assertions to check invariants that must hold in \emph{your} code.
 
 \begin{figure}
-\marginnote{mn-panic-doc}{
+\marginnote{mn-assertions}{
   Using assertions to check invariants and post-conditions.
 }
 \begin{code}[good]

@@ -107,18 +107,18 @@ People rarely read documentation; they can easily miss your warnings.
 Use the type system to guide them.</p>
 <figure><label class="margin-toggle" for="mn-panic-doc">⊕</label><input type="checkbox" id="mn-panic-doc" class="margin-toggle"><span class="marginnote">
   A library function relying on documentation to specify correct inputs.
-</span><div class="source-container"><pre class="source bad"><code><span class="line"><em>/// Frobnicates an integer.</span>
-<span class="line">///</span>
-<span class="line">/// <b># Panics</b></span>
-<span class="line">///</span>
-<span class="line">/// This function panics if</span>
-<span class="line">/// * the `n` argument is greater than [`MAX_FROB_INPUT`].</span>
-<span class="line">/// * you call it on Monday.</em></span>
+</span><div class="source-container"><pre class="source bad"><code><span class="line"><em>/// Frobnicates an integer.</em></span>
+<span class="line"><em>///</em></span>
+<span class="line"><em>/// <b># Panics</b></em></span>
+<span class="line"><em>///</em></span>
+<span class="line"><em>/// This function panics if</em></span>
+<span class="line"><em>/// * the `n` argument is greater than [`MAX_FROB_INPUT`].</em></span>
+<span class="line"><em>/// * you call it on Monday.</em></span>
 <span class="line">pub fn frobnicate(n: u64) -&gt; String { /* … */ }</span>
 </code></pre></div>
 </figure>
 <p>Feel free to use panics and assertions to check invariants that must hold in <em>your</em> code.</p>
-<figure><label class="margin-toggle" for="mn-panic-doc">⊕</label><input type="checkbox" id="mn-panic-doc" class="margin-toggle"><span class="marginnote">
+<figure><label class="margin-toggle" for="mn-assertions">⊕</label><input type="checkbox" id="mn-assertions" class="margin-toggle"><span class="marginnote">
   Using assertions to check invariants and post-conditions.
 </span><div class="source-container"><pre class="source good"><code><span class="line">pub fn remove_from_tree&lt;K: Ord, V&gt;(tree: &amp;mut Tree&lt;K, V&gt;, key: &amp;K) -&gt; Option&lt;V&gt; {</span>
 <span class="line">  let maybe_value = /* … */;</span>

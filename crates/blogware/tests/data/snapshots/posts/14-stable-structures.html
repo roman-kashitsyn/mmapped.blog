@@ -80,7 +80,7 @@ There are other libraries with similar goals whose authors chose a slightly diff
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-memory-trait">⊕</label><input type="checkbox" id="mn-memory-trait" class="margin-toggle"><span class="marginnote">
   The <a href="https://docs.rs/ic-stable-structures/latest/ic_stable_structures/trait.Memory.html"><code>Memory</code></a> trait models the WebAssembly <a href="https://webassembly.github.io/multi-memory/core/exec/runtime.html#memory-instances">memory instance</a>.
   It allocates memory in 64KiB pages: the zero page spans addresses <code>0</code>–<code>ffff</code>, the first page—<code>10000</code>–<code>1ffff</code>, etc.
-</span><p class="svg"><img src="/images/14-memory.svg"></p>
+</span><p class="svg"><img src="/images/14-memory.svg" alt=""></p>
 </figure>
 <p>Some instances of the <code>Memory</code> trait are:
 </p>
@@ -100,7 +100,7 @@ There are other libraries with similar goals whose authors chose a slightly diff
 <label class="margin-toggle" for="mn-restricted-memory">⊕</label><input type="checkbox" id="mn-restricted-memory" class="margin-toggle"><span class="marginnote">
   Restricted memory limits the primary memory to a contiguous page range.
   The example on the diagram demonstrates splitting a 5-page primary memory into two memories: the first memory spans pages from zero to two (exclusive), and the second memory spans pages from two to five (exclusive).
-</span><p class="svg"><img src="/images/14-restricted-memory.svg"></p>
+</span><p class="svg"><img src="/images/14-restricted-memory.svg" alt=""></p>
 </figure>
 <p>The most powerful and convenient way to create memories is to use the <a href="https://docs.rs/ic-stable-structures/latest/ic_stable_structures/memory_manager/struct.MemoryManager.html"><code>MemoryManager</code></a>.
 This utility interleaves up to 255 non-intersecting memories in a single address space, acting similarly to a virtual memory subsystem in modern operating systems.
@@ -108,7 +108,7 @@ The memory manager uses part of the parent memory to keep a dynamic translation 
 <figure class="grayscale-diagram"><span id="memory-manager"></span>
 <label class="margin-toggle" for="mn-memory-manager">⊕</label><input type="checkbox" id="mn-memory-manager" class="margin-toggle"><span class="marginnote">
   The memory manager interleaves multiple virtual memories in a single primary memory, using the first few pages to store metadata.
-</span><p class="svg"><img src="/images/14-memory-manager.svg"></p>
+</span><p class="svg"><img src="/images/14-memory-manager.svg" alt=""></p>
 </figure>
 <p>Virtual memories have a non-contiguous representation, so a single write can translate to multiple system calls.</p>
 <h3 id="storable-types"><a href="#storable-types">Storable types</a></h3>
@@ -131,7 +131,7 @@ The <code>Storable</code> trait abstracts data structures over your choice of se
 <p>Some data structures, such as <a href="stable-vector">stable vectors</a>, need to know how much memory they must allocate for each instance of your storable type.
 Such types rely on an extension of this trait, providing this necessary metadata, <code>BoundedStorable</code>.
 <code>BoundedStorable</code> types are analogous in their function to <a href="https://doc.rust-lang.org/std/marker/trait.Sized.html"><code>Sized</code></a> types, except that the compiler cannot deduce serialized sizes for you.</p>
-<figure><label class="margin-toggle" for="mn-storable-trait">⊕</label><input type="checkbox" id="mn-storable-trait" class="margin-toggle"><span class="marginnote">
+<figure><label class="margin-toggle" for="mn-bounded-storable-trait">⊕</label><input type="checkbox" id="mn-bounded-storable-trait" class="margin-toggle"><span class="marginnote">
   Some data structures require their values to implement <code>BoundedStorable</code> trait to know how much space they need to allocate for each item.
 </span><div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-kw">pub</span> <span class="hl-kw">trait</span> <span class="hl-typedef">BoundedStorable</span>: <span class="hl-id"><a href="#storable-trait"><code><b>Storable</b></code></a></span> {<span id="bounded-storable-trait"></span></span>
 <span class="line">    <span class="hl-comment">/// The maximum slice length that <b>to_bytes</b> can return.</span></span>
@@ -196,7 +196,7 @@ Cell’s contents in stable memory updates every time you change the underlying 
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-cell-figure">⊕</label><input type="checkbox" id="mn-cell-figure" class="margin-toggle"><span class="marginnote">
     A <code>Cell</code> persists a single value in stable memory and caches it on the heap.
     The serialized value and the value on the heap are always in sync.
-  </span><p class="svg"><img src="/images/14-cell.svg"></p>
+  </span><p class="svg"><img src="/images/14-cell.svg" alt=""></p>
 </figure>
 <p>The primary use case for cells is storing canister configuration:
 </p>
@@ -239,7 +239,7 @@ This reduction is primarily helpful for vectors of primitives (e.g., <code>Stabl
     A <code>Vec</code> is a growable mutable array.
     The data representation depends on the <code>IS_FIXED_WIDTH</code> attribute of the item type.
     If the type’s representation is not fixed-width, the vector implementation must record each entry’s length.
-  </span><p class="svg"><img src="/images/14-vec.svg"></p>
+  </span><p class="svg"><img src="/images/14-vec.svg" alt=""></p>
 </figure>
 <p>The <a href="/posts/11-ii-stable-memory.html#ii-memory-layout">stable structure</a> powering the Internet Identity service is a stable vector in disguise, though a less generic one.</p>
 <h3 id="stable-log"><a href="#stable-log">Stable log</a></h3>
@@ -273,7 +273,7 @@ The number of instructions needed to access old and append new entries does not 
     A <code>Log</code> is an append-only list of values.
     Logs need two memories: the <em>index</em> memory storing value offsets and the <em>data</em> memory storing raw entries.
     The image depicts a log with two values: the first entry is 100 bytes long, and the second entry is 200 bytes long.
-  </span><p class="svg"><img src="/images/14-log.svg"></p>
+  </span><p class="svg"><img src="/images/14-log.svg" alt=""></p>
 </figure>
 <p>The log is a versatile data structure that can be helpful in almost any application:
 </p>
@@ -326,7 +326,7 @@ The <a href="https://github.com/dfinity/stable-structures/blob/ed2fb6de50e56d2f9
     Each node stores an array of key-value mappings ordered by key.
     The tree uses the <a href="https://en.wikipedia.org/wiki/Free_list">free-list</a> technique for allocating and freeing nodes.
     Dotted boxes represent the logical tree structure.
-  </span><p class="svg"><img src="/images/14-btree.svg"></p>
+  </span><p class="svg"><img src="/images/14-btree.svg" alt=""></p>
 </figure>
 <p>If you need a <code>BTreeSet&lt;K&gt;</code>, you can use <code>BTreeMap&lt;K, ()&gt;</code> instead.</p>
 <p>The <code>range</code> method is handy for selecting relevant data from a large data set.</p>

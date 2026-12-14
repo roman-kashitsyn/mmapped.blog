@@ -44,14 +44,14 @@ That’s the plan-execute approach.</p>
 A <q>just do it</q> implementation freely interleaves decisions and actions, hiding the execution details from observers.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-just-do-it">⊕</label><input type="checkbox" id="mn-just-do-it" class="margin-toggle"><span class="marginnote">
   The <q>just do it</q> implementation of an algorithm hides all decisions it takes.
-</span><p class="svg"><img src="/images/29-just-do-it.svg"></p>
+</span><p class="svg"><img src="/images/29-just-do-it.svg" alt=""></p>
 </figure>
 <p>The plan-execute pattern tackles the problem in two stages.
 The planning stage takes the inputs and produces a plan: a data structure encapsulating all the decisions the algorithm should make.
 The execution stage realizes the plan.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-plan-execute">⊕</label><input type="checkbox" id="mn-plan-execute" class="margin-toggle"><span class="marginnote">
   The plan-execute pattern consists of two stages: the planning stage outputs the decisions as a data structure, and the execution stage realizes the plan.
-</span><p class="svg"><img src="/images/29-plan-execute.svg"></p>
+</span><p class="svg"><img src="/images/29-plan-execute.svg" alt=""></p>
 </figure>
 <p>This approach allows for more comprehensive testing of the decision-making part.
 It also extends the system’s debugging capabilities: since the plan is a data structure, humans can inspect it to understand what the system is about to do without causing <a href="https://en.wikipedia.org/wiki/Side_effect_(computer_science)">side effects</a>.</p>
@@ -68,7 +68,7 @@ The driver feeds external events into the state machine, and the state machine e
 The original plan becomes an initializer for the state machine starting state.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-dynamic-planning">⊕</label><input type="checkbox" id="mn-dynamic-planning" class="margin-toggle"><span class="marginnote">
 
-</span><p class="svg"><img src="/images/29-dynamic-planning.svg"></p>
+</span><p class="svg"><img src="/images/29-dynamic-planning.svg" alt=""></p>
 </figure>
 <p>The beauty of this approach is that the state machine doesn’t depend on messy execution details,
 so we can test it exhaustively and thoroughly,

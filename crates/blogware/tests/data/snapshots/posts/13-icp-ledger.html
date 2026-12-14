@@ -44,7 +44,7 @@ This design was unsatisfactory for two reasons:
   Computing an account identifier from a public key.
   The computation uses the <a href="https://crypto.stackexchange.com/questions/43430/what-is-the-reason-to-separate-domains-in-the-internal-hash-algorithm-of-a-merkl">domain separation</a> technique.
   The <code>0x0A</code> byte in the domain separator indicates the length of the <q>account-id</q> string.
-</span><p class="svg"><img src="/images/13-account-id.svg"></p>
+</span><p class="svg"><img src="/images/13-account-id.svg" alt=""></p>
 </figure>
 <p>This design decision offers several benefits:
 </p>
@@ -77,7 +77,7 @@ Each ledger operation, such as minting or transferring tokens, becomes a transac
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-blocks">⊕</label><input type="checkbox" id="mn-blocks" class="margin-toggle"><span class="marginnote">
   The structure of a block in the ICP ledger.
   Each block contains one transaction and the previous block’s hash for the chain validation.
-</span><p class="svg"><img src="/images/13-blocks.svg"></p>
+</span><p class="svg"><img src="/images/13-blocks.svg" alt=""></p>
 </figure>
 <p>The ICP ledger uses <a href="https://developers.google.com/protocol-buffers">Protocol Buffers</a> to encode transactions and blocks.
 This encoding offers a few benefits:
@@ -105,7 +105,7 @@ This approach enables us to fetch most of the chain using fast queries, reducing
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-block-validation">⊕</label><input type="checkbox" id="mn-block-validation" class="margin-toggle"><span class="marginnote">
     The validation scheme for the ICP block synchronization protocol.
     The validator fetches a certificate for the tip of the chain and follows the hash links to validate older blocks.
-  </span><p class="svg"><img src="/images/13-validation.svg"></p>
+  </span><p class="svg"><img src="/images/13-validation.svg" alt=""></p>
 </figure>
 <p>The <a href="https://medium.com/dfinity/how-internet-computer-responses-are-certified-as-authentic-2ff1bb1ea659">certified variables</a> feature of the IC enables another minor optimization.
 Each time the ledger records a new <a href="#transactions-and-blocks">block</a>, it writes the block hash to the <a href="https://internetcomputer.org/docs/current/references/ic-interface-spec#state-tree-certified-data">certified data</a> section.
@@ -137,7 +137,7 @@ When the transaction history grows above a pre-configured threshold, the ledger 
 The ledger spawns a new archive node when the previous archive node becomes full.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-archives">⊕</label><input type="checkbox" id="mn-archives" class="margin-toggle"><span class="marginnote">
     The ICP ledger delegates the storage of past transactions to archive canisters, reserving its memory for data structures required to validate new transactions.
-  </span><p class="svg"><img src="/images/13-archives.svg"></p>
+  </span><p class="svg"><img src="/images/13-archives.svg" alt=""></p>
 </figure>
 <p>With the archive nodes taking care of the transaction history, the ICP ledger needs to store only a few data structures required to validate new transactions, such as the latest account balances and recent transactions.</p>
 <p>As of December 2022, the ICP ledger stores account balances in the main memory limited to a few gigabytes.

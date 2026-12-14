@@ -35,7 +35,7 @@ and then comes the data section containing flat arrays.</p>
     The first eight bytes indicate the header size in bytes.
     The header is a <span class="smallcaps">json</span> object describing the tensor metadata.
     The last section contains raw array elements.
-  </span><p class="svg"><img src="/images/33-safetensors-structure.svg"></p>
+  </span><p class="svg"><img src="/images/33-safetensors-structure.svg" alt=""></p>
 </figure>
 <p>The header is a <span class="smallcaps">json</span> object,
 where the key is the tensor name, and the value is an object describing the tensor shape, element type, and offsets from the start of the data section.</p>
@@ -101,7 +101,7 @@ Let’s call this derived format <em>tensorsafe</em>.</p>
     The structure of a tensorsafe file.
     The header has a fixed size and includes magic bytes and the version.
     The variable-size metadata block moved to the end of the file.
-  </span><p class="svg"><img src="/images/33-tensorsafe-structure.svg"></p>
+  </span><p class="svg"><img src="/images/33-tensorsafe-structure.svg" alt=""></p>
 </figure>
 <p>These changes address all my issues with <code>safetensors</code>:
 </p>
@@ -130,7 +130,7 @@ and the <a href="https://webassembly.github.io/spec/core/binary/index.html">WebA
 we interleave tensor attributes with the tensor data.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-chunked-metadata">⊕</label><input type="checkbox" id="mn-chunked-metadata" class="margin-toggle"><span class="marginnote">
   The chunked metadata approach: the tensor file contains a self-contained section for each tensor.
-</span><p class="svg"><img src="/images/33-chunked-metadata.svg"></p>
+</span><p class="svg"><img src="/images/33-chunked-metadata.svg" alt=""></p>
 </figure>
 <p>This approach also addresses the original design issues:
 </p>
@@ -159,7 +159,7 @@ appends the metadata block,
 and finally goes back to the header to update the metadata offset.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-floating-metadata">⊕</label><input type="checkbox" id="mn-floating-metadata" class="margin-toggle"><span class="marginnote">
   The floating metadata approach: a fixed-size header contains the metadata offset.
-</span><p class="svg"><img src="/images/33-floating-metadata.svg"></p>
+</span><p class="svg"><img src="/images/33-floating-metadata.svg" alt=""></p>
 </figure>
 <p>This design has all the benefits of the <a href="#tensor-safes">tensorsafe</a> format,
 and the extra level of indirection adds another feature: <em>atomic in-place updates</em>.

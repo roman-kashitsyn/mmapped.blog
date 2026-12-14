@@ -29,19 +29,19 @@ Finally, we will see how to use this extension to implement a robust <a href="#p
 The management canister includes this request in a dedicated queue in the node’s replicated state.</p>
 <p>A background process independent from the replicated state machine called <em>adapter</em> periodically inspects the request queue and executes requests from the queue.
 Each replica has an independent instance of the adapter process.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-observe-data-source.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-observe-data-source.svg" alt=""></p>
 </figure>
 <p>If the original canister specified the transform callback, the adapter invokes the callback on the canister as a query.
 The callback accepts the raw <span class="smallcaps">http</span> response and returns its canonicalized version.
 One universal use case for transform callbacks is stripping the response headers since they can contain information unique to the response, such as timestamps, that can make it impossible to reach a consensus.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-transform.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-transform.svg" alt=""></p>
 </figure>
 <p>The adapter passes the transformed response to the consensus algorithm, and the nodes exchange their observation shares.</p>
-<figure class="grayscale-diagram p75"><span id="fig-consensus-shares-transformed"></span><p class="svg"><img src="/images/27-consensus-shares-transformed.svg"></p>
+<figure class="grayscale-diagram p75"><span id="fig-consensus-shares-transformed"></span><p class="svg"><img src="/images/27-consensus-shares-transformed.svg" alt=""></p>
 </figure>
 <p>If enough replicas agree on the response, the system includes the response in the block.
 The state machine delivers the response to the management canister, which forwards it to the originator canister.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-outcall-response-transformed.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-outcall-response-transformed.svg" alt=""></p>
 </figure>
 </section>
 <section><h2 id="extending-https-outcalls"><a href="#extending-https-outcalls">Extending HTTPS outcalls</a></h2>
@@ -64,9 +64,9 @@ The <span class="smallcaps">ocr</span> protocol defines three stages:
 <p>To make <span class="smallcaps">https</span> outcalls as general as the full report generation protocol, we must make the report stage customizable.
 The <span class="smallcaps">ic</span> consensus algorithm must allow the canister to observe all response versions and distill them into a report.
 The most straightforward way to achieve this goal is to include all response versions in the block and deliver this batch to the canister.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-multi-consensus.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-multi-consensus.svg" alt=""></p>
 </figure>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-multi-response.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-multi-response.svg" alt=""></p>
 </figure>
 <p>This design requires adding a new endpoint to the <a href="https://internetcomputer.org/docs/current/references/ic-interface-spec/#ic-management-canister">management canister interface</a>.
 Let’s call this endpoint <code>multi_http_request</code>.
@@ -94,13 +94,13 @@ Luckily, that’s enough for many essential use cases, such as observing a frequ
 <a href="https://manu.drijve.rs/">Manu Drijvers</a> pointed out a fatal flaw in this design, and I think it’s helpful to outline it here because it highlights differences and parallels between <span class="smallcaps">ic</span>’s and <span class="smallcaps">ocr</span>’s approach to consensus.</p>
 <p>The faulty protocol extension would kick in after the consensus algorithm <a href="#fig-consensus-shares-transformed">distributes transformed observations</a> through the peer-to-peer network.
 Instead of checking whether there are <span class="math">2f + 1</span> equal observations, the consensus would invoke the aggregation callback on the canister to obtain a report.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-aggregate.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-aggregate.svg" alt=""></p>
 </figure>
 <p>The nodes would then distribute their report shares through the peer-to-peer network.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-consensus-shares-aggregated.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-consensus-shares-aggregated.svg" alt=""></p>
 </figure>
 <p>If there are enough equal report shares to form a consensus, the system sends the report to the canister.</p>
-<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-outcall-aggregated-response.svg"></p>
+<figure class="grayscale-diagram p75"><p class="svg"><img src="/images/27-outcall-aggregated-response.svg" alt=""></p>
 </figure>
 <p>This design would allow the system to save the block space because the block would need to contain only the aggregated response, not all the individual responses.</p>
 <p>Unfortunately, this approach doesn’t work.

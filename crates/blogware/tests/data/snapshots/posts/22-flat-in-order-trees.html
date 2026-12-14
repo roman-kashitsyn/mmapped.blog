@@ -26,7 +26,7 @@ For example, adding a new item to a sequence of <span class="math">N</span> data
     Adding a new item to a sequence of <span class="math">N</span> data blocks requires recomputing about <span class="math">log<sub>2</sub>(N)</span> hashes in the Merkle tree.
     The diagram demonstrates the addition of the sixth node to a sequence of five data items.
     Hatched rectangles correspond to hash computations required to construct the new Merkle tree.
-  </span><p class="svg"><img src="/images/22-new-item.svg"></p>
+  </span><p class="svg"><img src="/images/22-new-item.svg" alt=""></p>
 </figure>
 <p>Furthermore, storing Merkle trees for a linear sequence of data blocks explicitly (i.e., as explicit tree nodes with pointers) is wasteful.
 Finding an <a href="https://en.wikipedia.org/wiki/Implicit_data_structure">implicit encoding</a> mapping the tree onto an array of <span class="math">2N-1</span> hashes reduces storage space significantly.</p>
@@ -35,14 +35,14 @@ This approach works well for fixed-size arrays, but it’s inefficient for growa
 <figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-binary-heap">⊕</label><input type="checkbox" id="mn-binary-heap" class="margin-toggle"><span class="marginnote">
     Representing a binary tree as an array using the <a href="https://en.wikipedia.org/wiki/Binary_heap#Derivation_of_index_equations">binary heap array indexing</a>.
     If a tree node maps to index <span class="math">i</span>, then its left and right children map to indices <span class="math">2i+1</span> and <span class="math">2i+2</span> respectively.
-  </span><p class="svg"><img src="/images/22-binary-heap.svg"></p>
+  </span><p class="svg"><img src="/images/22-binary-heap.svg" alt=""></p>
 </figure>
 <p>The <a href="https://www.datprotocol.com/">DAT protocol</a> pioneered an alternative approach, <a href="https://dat-ecosystem-archive.github.io/book/ch01-01-flat-tree.html">flat in-order trees</a>.
 This scheme interleaves interior node hashes and data hashes.
 A tree with <span class="math">N</span> data blocks requires <span class="math">2N-1</span> slots, with <span class="math">i</span>-th data block hash stored at index <span class="math">2i</span>.
 The interior hashes reside at odd indices between the data block hashes.
 This scheme fixes the data node locations (slots with even indices contain leaf data nodes) and allows updating internal nodes efficiently.</p>
-<figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-in-order-tree">⊕</label><input type="checkbox" id="mn-in-order-tree" class="margin-toggle"><span class="marginnote">Representing a binary tree as an array using the flat in-order indexing.</span><p class="svg"><img src="/images/22-in-order-tree.svg"></p>
+<figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-in-order-tree">⊕</label><input type="checkbox" id="mn-in-order-tree" class="margin-toggle"><span class="marginnote">Representing a binary tree as an array using the flat in-order indexing.</span><p class="svg"><img src="/images/22-in-order-tree.svg" alt=""></p>
 </figure>
 <p>Unfortunately, the way DAT protocol defines trees is somewhat awkward: it treats the sequence as a forest of perfect binary trees, not a single binary tree.
 Furthermore, the specification doesn’t contain enough details on how to navigate the flat tree efficiently.</p>
@@ -59,7 +59,7 @@ A left-perfect tree with <span class="math">N</span> leaves is either a perfect 
     The left-perfect tree for a sequence of seven data blocks.
     Dotted rectangles mark perfect subtrees.
     The number of leaves in the perfect subtrees corresponds to powers of two in the binary representation of total leaf count.
-  </span><p class="svg"><img src="/images/22-left-perfect-tree.svg"></p>
+  </span><p class="svg"><img src="/images/22-left-perfect-tree.svg" alt=""></p>
 </figure>
 </section>
 <section><h2 id="sec-addressing"><a href="#sec-addressing">Addressing tree nodes</a></h2>
@@ -75,19 +75,19 @@ A left-perfect tree with <span class="math">N</span> leaves is either a perfect 
 </li></ul>
 <figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-addressing-scheme">⊕</label><input type="checkbox" id="mn-addressing-scheme" class="margin-toggle"><span class="marginnote">
     The addressing scheme for nodes in the flat in-order representation of perfect binary trees.
-  </span><p class="svg"><img src="/images/22-addressing-scheme.svg"></p>
+  </span><p class="svg"><img src="/images/22-addressing-scheme.svg" alt=""></p>
 </figure>
 <p><span class="smallcaps">proof</span>: by induction on the tree depth <span class="math">D</span>.</p>
 <p>Base case: the theorem is vacuously true for trees of depth one (a single node with index zero).
 The case of a tree of depth two is more instructive:</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-addressing-scheme">⊕</label><input type="checkbox" id="mn-addressing-scheme" class="margin-toggle"><span class="marginnote">
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-in-order-addressing">⊕</label><input type="checkbox" id="mn-in-order-addressing" class="margin-toggle"><span class="marginnote">
     An example of the in-order addressing scheme for a tree of depth two.
-  </span><p class="svg"><img src="/images/22-depth-two-example.svg"></p>
+  </span><p class="svg"><img src="/images/22-depth-two-example.svg" alt=""></p>
 </figure>
 <p>Induction step: let’s assume that the theorem holds for trees of depth <span class="math">D</span> and consider a tree of depth <span class="math">D+1</span>.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-visual-proof">⊕</label><input type="checkbox" id="mn-visual-proof" class="margin-toggle"><span class="marginnote">
     The induction step of the flat in-order tree addressing theorem.
-  </span><p class="svg"><img src="/images/22-visual-proof.svg"></p>
+  </span><p class="svg"><img src="/images/22-visual-proof.svg" alt=""></p>
 </figure>
 <p>The root of a <span class="math">D+1</span>-tree resides at index <span class="math">2<sup>D</sup>-1</span>, so its binary representation is <span class="math">011…1</span>, with precisely <span class="math">D</span> least-significant bits set.
 The binary representation of indices in the left subtree starts with zero, followed by a <span class="math">D</span>-tree address.
@@ -139,7 +139,7 @@ According to the scheme, we must find the last zero in the binary representation
 <figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-fbt-parent">⊕</label><input type="checkbox" id="mn-fbt-parent" class="margin-toggle"><span class="marginnote">
     The relation between binary representations of node <span class="math">i</span> and its parent <span class="math">p</span> in a flat in-order perfect binary tree.
     If bit <span class="math">b<sub>k</sub></span> is zero, then <span class="math">i</span> is the left child. Otherwise, <span class="math">i</span> is the right child.
-  </span><p class="svg"><img src="/images/22-fbt-parent.svg"></p>
+  </span><p class="svg"><img src="/images/22-fbt-parent.svg" alt=""></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the parent of node I in a perfect binary tree.</span></span>
 <span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">PBT_Parent</span>(<span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>) {</span>
@@ -177,7 +177,7 @@ Left-perfect binary tree structure changes with the node count, so the latter tw
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-cbt-structure">⊕</label><input type="checkbox" id="mn-cbt-structure" class="margin-toggle"><span class="marginnote">
     In a left-perfect binary tree, the tree structure changes as the tree grows.
     The parent of node 4 in a five-node tree is node 3, but it becomes node 5 when we add one more leaf.
-  </span><p class="svg"><img src="/images/22-cbt-structure-change.svg"></p>
+  </span><p class="svg"><img src="/images/22-cbt-structure-change.svg" alt=""></p>
 </figure>
 <p>In a left-perfect binary tree, the tree root is the same node that the smallest perfect binary tree with at least the same number of nodes would have.
 Thus, given the number of tree nodes, we compute the root of the smallest perfect tree containing the input tree.</p>
@@ -194,7 +194,7 @@ We apply the <code>PBT_Parent</code> function until the computed node falls with
     We can see a left-perfect binary tree as a perfect binary tree with some of the trailing nodes in the right subtree removed.
     Note that all of the missing nodes are outside of the tree.
     Following node’s <q>virtual</q> parents until we hit a <q>real</q> node gives us the node’s true parent.
-  </span><p class="svg"><img src="/images/22-missing-nodes.svg"></p>
+  </span><p class="svg"><img src="/images/22-missing-nodes.svg" alt=""></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the parent of node I in a left-perfect binary tree of the given SIZE.</span></span>
 <span class="line"><span class="hl-kw">uint64_t</span> <span class="hl-defun">LPBT_Parent_Iterative</span>(<span class="hl-kw">uint64_t</span> <span class="hl-var">i</span>, <span class="hl-kw">const</span> <span class="hl-kw">uint64_t</span> <span class="hl-var">size</span>) {</span>
@@ -339,7 +339,7 @@ It does the same for the right bound, summing all unaccounted <em>left</em> subt
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-lca-sum">⊕</label><input type="checkbox" id="mn-lca-sum" class="margin-toggle"><span class="marginnote">
     Computing the sum of items in the range from sequence item <span class="math">l = 1</span> (node index <span class="math">i = 2</span>) to item <span class="math">r = 5</span> (node index <span class="math">j = 10</span>) in a flat in-order tree using traversal to the lowest common ancestor.
     Dotted rectangles mark subtrees to be accumulated.
-  </span><p class="svg"><img src="/images/22-lca-sum.svg"></p>
+  </span><p class="svg"><img src="/images/22-lca-sum.svg" alt=""></p>
 </figure>
 <div class="source-container"><pre class="source c"><code><span class="line"><span class="hl-comment">// Computes the sum of the sequence items in the index interval [l, r].</span></span>
 <span class="line"><span class="hl-id">value_t</span> <span class="hl-defun">ST_Sum</span>(<span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">l</span>, <span class="hl-kw">const</span> <span class="hl-kw">size_t</span> <span class="hl-var">r</span>) {</span>

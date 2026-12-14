@@ -32,7 +32,7 @@ The tuple <span class="math">(e, r)</span>, where <span class="math">e</span> is
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-figure-pacemaker">⊕</label><input type="checkbox" id="mn-figure-pacemaker" class="margin-toggle"><span class="marginnote">
         Leader rotation in the pacemaker algorithm.
         Note that the leader is also a follower.
-    </span><p class="svg"><img src="/images/24-pacemaker.svg"></p>
+    </span><p class="svg"><img src="/images/24-pacemaker.svg" alt=""></p>
 </figure>
 <p>The protocol can advance the epoch in two circumstances:
 </p>
@@ -46,27 +46,27 @@ Thus, oracles know the exact sequence of all leader assignments in advance, but 
 For example, if the aggregator contract records an asset price in <span class="smallcaps">usd</span>, the algorithm produces a price that faulty oracles can’t manipulate.</p>
 <p>First, the leader initiates a new round by picking a <em>query</em> describing the task the followers need to execute and sending it to all the followers.
 </p>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-1.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-1.svg" alt=""></p>
 </figure>
 <p>The followers execute the query (usually by observing an external data source) and send a signed <em>observation</em> back to the leader.
 In the asset price example, the observation will be their guess of the asset price.
 </p>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-2.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-2.svg" alt=""></p>
 </figure>
 <p>If the leader receives at least <span class="math">2f+1</span> observations, it distributes these signed (or <em>attributed</em>) observations among the followers.
 </p>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-3.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-3.svg" alt=""></p>
 </figure>
 <p>Next, the followers distill attributed observations into a <em>report</em>, sign it, and send it to the leader.
 In the asset price example, the report is the median price.
 The observation aggregation function must consider any <span class="math">f</span> out of at least <span class="math">2f+1</span> observations untrustworthy for the protocol to be byzantine-fault-tolerant.
 For example, the asset price application must not pick one of the top or bottom <span class="math">f</span> prices.
 </p>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-4.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-4.svg" alt=""></p>
 </figure>
 <p>If at least <span class="math">f+1</span> followers signed the same report, the leader aggregates the report and the signatures into an <em>attested</em> report and transmits it to all the followers.
 </p>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-5.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-report-5.svg" alt=""></p>
 </figure>
 <p>Once the followers receive an attested report, they initiate the transmission algorithm.</p>
 <h3 id="transmission"><a href="#transmission">Transmission</a></h3>
@@ -79,7 +79,7 @@ For example, the asset price application must not pick one of the top or bottom 
     If the contract state is still stale, the node submits a blockchain transaction to update it.
     </li><li data-num-glyph="③">Once the aggregator contract receives an attested report, it validates the signatures, updates its state accordingly, and distributes rewards to the report signers and the transaction transmitter.
 </li></ol>
-<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-transmission.svg"></p>
+<figure class="grayscale-diagram medium-size"><p class="svg"><img src="/images/24-transmission.svg" alt=""></p>
 </figure>
 <p>The transmission algorithm guarantees the correctness and freshness of data on the blockchain but not the fairness of transmission rewards.
 A malicious node can reap transmission rewards in every round if it ignores the randomized transmission schedule.

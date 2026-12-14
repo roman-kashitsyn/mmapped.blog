@@ -607,7 +607,7 @@ You should preserve the field if the type appears in a method return type.
  }
 \end{code}
 
-\subsection{faq-remove-field}{Can I add a record field?}
+\subsection{faq-add-field}{Can I add a record field?}
 
 Adding an \code{opt} field is always safe.
 
@@ -680,9 +680,9 @@ You can remove alternatives if the variant appears only in method results.
  }
 \end{code}
 
-\subsection{faq-remove-alternative}{Can I add a variant alternative?}
+\subsection{faq-add-alternative}{Can I add a variant alternative?}
 
-Changing optional variant fields is always\sidenote{sn-remove-candid-0.9}{
+Changing optional variant fields is always\sidenote{sn-add-candid-0.9}{
   If you use Rust, make sure you use \href{https://crates.io/crates/candid}{candid} package version 0.9 or higher.
 } safe.
 

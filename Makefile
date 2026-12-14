@@ -20,6 +20,7 @@ help:
 	@echo "check        - report every error in the sources of the site"
 	@echo "serve        - serve the blog on http://localhost:PORT, re-rendering on every request"
 	@echo "render       - render the website into the DEST directory"
+	@echo "tidy         - render the website into DEST and check every page with tidy-html5"
 	@echo "test         - run the test suite of the engine"
 	@echo "snapshots    - update the snapshots the tests compare with"
 	@echo "format       - format the Rust code"
@@ -47,6 +48,28 @@ serve:
 .PHONY: render
 render:
 	$(BLOGWARE) build --input $(INPUT) --output $(DEST)
+
+# Reports every warning and error tidy-html5 finds in the rendered pages, and fails
+# if there are any. The tidy that ships with macOS predates HTML5 and rejects valid
+# pages, so this target refuses to run it.
+TIDY ?= tidy
+
+.PHONY: tidy
+tidy: render
+	@$(TIDY) -v 2>/dev/null | grep -q 'version 5' || { \
+		echo "make tidy needs tidy-html5 (brew install tidy-html5, apt-get install tidy)" >&2; \
+		exit 1; \
+	}
+	@find $(DEST) -name '*.html' -exec sh -c ' \
+		tidy="$$1"; shift; status=0; \
+		for page in "$$@"; do \
+			if ! report=$$("$$tidy" -config tidy.conf -quiet -errors "$$page" 2>&1); then \
+				echo "$$page"; \
+				echo "$$report" | sed "s/^/  /"; \
+				status=1; \
+			fi; \
+		done; \
+		exit $$status' sh '$(TIDY)' {} +
 
 # Prints one line when every test passes, and the whole report when one fails.
 # Compiler errors and warnings go to stderr and show either way.

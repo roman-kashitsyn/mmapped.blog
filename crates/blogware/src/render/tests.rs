@@ -227,21 +227,21 @@ fn images() {
         classes: classes.iter().map(|class| class.to_string()).collect(),
         src: src.to_string(),
     };
-    assert_eq!(block(&image(&[], "p.png")), "<p><img src=\"p.png\"></p>\n");
+    assert_eq!(block(&image(&[], "p.png")), "<p><img src=\"p.png\" alt=\"\"></p>\n");
     assert_eq!(
         block(&image(&["wide"], "p.png")),
-        "<p><img class=\"wide\" src=\"p.png\"></p>\n"
+        "<p><img class=\"wide\" src=\"p.png\" alt=\"\"></p>\n"
     );
     assert_eq!(
         block(&image(&[], "diagram.svg")),
-        "<p class=\"svg\"><img src=\"diagram.svg\"></p>\n"
+        "<p class=\"svg\"><img src=\"diagram.svg\" alt=\"\"></p>\n"
     );
     assert_eq!(
         block(&Block::Figure {
             classes: vec![],
             body: vec![image(&[], "p.png")]
         }),
-        "<figure><img src=\"p.png\">\n</figure>\n"
+        "<figure><img src=\"p.png\" alt=\"\">\n</figure>\n"
     );
 }
 
@@ -346,11 +346,33 @@ fn code_blocks() {
          class=\"line\"><span class=\"hl-comment\">// Hello <span \
          class=\"smallcaps\">cruel</span> world!</span></span>\n</code></pre></div>\n"
     );
-    // A span across a line break is cut at the break.
+    // A span across a line break becomes one span on each line.
     assert_eq!(
         code(&[], vec![Inline::Strong(vec![s("a\nb")])]),
         "<div class=\"source-container\"><pre class=\"source\"><code><span \
-         class=\"line\"><b>a</span>\n<span class=\"line\">b</b></span>\n</code></pre></div>\n"
+         class=\"line\"><b>a</b></span>\n<span class=\"line\"><b>b</b></span>\n\
+         </code></pre></div>\n"
+    );
+    // Nested spans split together, and an empty line gets no empty span.
+    assert_eq!(
+        code(
+            &[],
+            vec![
+                s("x "),
+                Inline::Emph(vec![Inline::Strong(vec![s("a\n\nb")]), s(" c")]),
+            ]
+        ),
+        "<div class=\"source-container\"><pre class=\"source\"><code><span \
+         class=\"line\">x <em><b>a</b></em></span>\n<span class=\"line\"></span>\n\
+         <span class=\"line\"><em><b>b</b> c</em></span>\n</code></pre></div>\n"
+    );
+}
+
+#[test]
+fn horizontal_rules_inside_text_are_spans() {
+    assert_eq!(
+        inline(&Inline::HorizontalRule),
+        "<span class=\"hr\" role=\"separator\"></span>"
     );
 }
 

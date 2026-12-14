@@ -110,7 +110,7 @@ Base case: the theorem is vacuously true for trees of depth one (a single node w
 The case of a tree of depth two is more instructive:
 
 \begin{figure}[grayscale-diagram]
-  \marginnote{mn-addressing-scheme}{
+  \marginnote{mn-in-order-addressing}{
     An example of the in-order addressing scheme for a tree of depth two.
   }
   \includegraphics{/images/22-depth-two-example.svg}

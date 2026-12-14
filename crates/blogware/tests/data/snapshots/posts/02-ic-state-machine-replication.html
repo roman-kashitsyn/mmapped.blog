@@ -92,7 +92,7 @@ that enables a client to authenticate the data received from any node.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="st-structure">⊕</label><input type="checkbox" id="st-structure" class="margin-toggle"><span class="marginnote">
     A state tree is a labeled merkle tree
     built over the public section of the replica state.
-  </span><p class="svg"><img src="/images/02-state-tree.svg"></p>
+  </span><p class="svg"><img src="/images/02-state-tree.svg" alt=""></p>
 </figure>
 <h3 id="tree-lookup"><a href="#tree-lookup">Authorization through tree pruning</a></h3>
 <p>A sequence of textual labels identifies a path in a state tree.
@@ -116,7 +116,7 @@ Upon receiving the request, the node:
 <p>The resulting tree contains only the data that the caller is authorized to see
 and has the same root hash as the original state tree,
 so the certificate stays valid.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="response-structure">⊕</label><input type="checkbox" id="response-structure" class="margin-toggle"><span class="marginnote">The logical structure of a tree containing a response to an ingress message.</span><p class="svg"><img src="/images/02-pruned-state-tree.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="response-structure">⊕</label><input type="checkbox" id="response-structure" class="margin-toggle"><span class="marginnote">The logical structure of a tree containing a response to an ingress message.</span><p class="svg"><img src="/images/02-pruned-state-tree.svg" alt=""></p>
 </figure>
 <p>The only way for a dishonest node to manipulate the caller
 is to reply with an outdated state view,
@@ -141,7 +141,7 @@ In the Internet Computer, state sync is part of the core protocol,
 streamlining node operations.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="sm-components">⊕</label><input type="checkbox" id="sm-components" class="margin-toggle"><span class="marginnote">
   State machine components: blocks, states, state trees, and checkpoints.
-</span><p class="svg"><img src="/images/02-states.svg"></p>
+</span><p class="svg"><img src="/images/02-states.svg" alt=""></p>
 </figure>
 <h3 id="state-artifact"><a href="#state-artifact">State as an artifact</a></h3>
 <p>Replicas in a subnet communicate by exchanging <em>artifacts</em>
@@ -180,7 +180,7 @@ Chunk </th><th colspan="1" class="align-r"> File </th><th colspan="1" class="ali
 <p>Replicas use manifests as blueprints for organizing the data on disk
 and for validating the chunks they receive.
 A manifest hash identifies the checkpoint as a network artifact.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="checkpoint-advert">⊕</label><input type="checkbox" id="checkpoint-advert" class="margin-toggle"><span class="marginnote">A replica advertising a checkpoint as an artifact.</span><p class="svg"><img src="/images/02-checkpoint-artifact.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="checkpoint-advert">⊕</label><input type="checkbox" id="checkpoint-advert" class="margin-toggle"><span class="marginnote">A replica advertising a checkpoint as an artifact.</span><p class="svg"><img src="/images/02-checkpoint-artifact.svg" alt=""></p>
 </figure>
 <h3 id="trigger-transfer"><a href="#trigger-transfer">Triggering state transfer</a></h3>
 <p>The signal that a replica is behind comes from the consensus module.
@@ -231,7 +231,7 @@ here is how the State Machine syncs from state 9 to 100:</p>
 </li></ol>
 <p>When there are no more chunks to fetch,
 the checkpoint 100 is finalized.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="checkpoint-construct">⊕</label><input type="checkbox" id="checkpoint-construct" class="margin-toggle"><span class="marginnote">A replica constructing a fresh checkpoint by re-using existing chunks and fetching the missing ones.</span><p class="svg"><img src="/images/02-state-sync.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="checkpoint-construct">⊕</label><input type="checkbox" id="checkpoint-construct" class="margin-toggle"><span class="marginnote">A replica constructing a fresh checkpoint by re-using existing chunks and fetching the missing ones.</span><p class="svg"><img src="/images/02-state-sync.svg" alt=""></p>
 </figure>
 <p>The state transfer procedure is <em>incremental:</em>
 A replica that was offline for a brief period fetches only the changed data.

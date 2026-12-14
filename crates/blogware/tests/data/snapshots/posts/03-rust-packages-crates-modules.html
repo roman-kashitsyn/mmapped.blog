@@ -80,7 +80,7 @@ Packages are less convenient but deliver better compilation speed as the code ba
   Packages with lots of <em>reverse dependencies</em>.
   Examples from the IC codebase are the <code>types</code> package containing common type definitions and the <code>interfaces</code> package specifying component interfaces.
 </li></ul>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-dep-hubs">⊕</label><input type="checkbox" id="mn-dep-hubs" class="margin-toggle"><span class="marginnote">A piece of the Internet Computer package dependency graph. <code>types</code> and <code>interfaces</code> are type-two dependency hubs, <code>replica</code> is a type-one dependency hub, <code>test-utils</code> is both a type-one and a type-two hub.</span><p class="svg"><img src="/images/03-dep-hubs.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-dep-hubs">⊕</label><input type="checkbox" id="mn-dep-hubs" class="margin-toggle"><span class="marginnote">A piece of the Internet Computer package dependency graph. <code>types</code> and <code>interfaces</code> are type-two dependency hubs, <code>replica</code> is a type-one dependency hub, <code>test-utils</code> is both a type-one and a type-two hub.</span><p class="svg"><img src="/images/03-dep-hubs.svg" alt=""></p>
 </figure>
 <p>Dependency hubs are undesirable because of their devastating effect on incremental compilation.
 If you modify a package with many reverse dependencies (e.g., <code>types</code>), cargo must to recompile all those dependencies to check your change.</p>
@@ -105,7 +105,7 @@ Why not define them in the <code>interfaces</code> package?</p>
 <p>The problem is that some interfaces refer to the <code>ReplicatedState</code> type.
 And the <code>replicated_state</code> package depends on type definitions from the <code>types</code> package.
 If all the types lived in the <code>interfaces</code> package, there would be a circular dependency between <code>interfaces</code> and <code>replicated_state</code>.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-types-interfaces-state">⊕</label><input type="checkbox" id="mn-types-interfaces-state" class="margin-toggle"><span class="marginnote">The dependency graph for <code>types</code>, <code>interfaces</code>, and <code>replicated_state</code> packages.</span><p class="svg"><img src="/images/03-types-ifaces-state.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-types-interfaces-state">⊕</label><input type="checkbox" id="mn-types-interfaces-state" class="margin-toggle"><span class="marginnote">The dependency graph for <code>types</code>, <code>interfaces</code>, and <code>replicated_state</code> packages.</span><p class="svg"><img src="/images/03-types-ifaces-state.svg" alt=""></p>
 </figure>
 <p>When we need to break a circular dependency, we can move common definitions into a new package or merge some packages.
 The <code>replicated_state</code> package is heavy; we didn’t want to merge its contents with <code>interfaces</code>.
@@ -326,7 +326,7 @@ Let’s add <code>foo-test-utils</code> as a dev dependency of <code>foo</code>.
 <p>Wait, didn’t we create a dependency cycle?
 <code>foo</code> depends on <code>foo-test-utils</code> that depends on <code>foo</code>, right?</p>
 <p>There is no circular dependency because cargo compiles <code>foo</code> twice: once with <em>dev</em> profile to link with <code>foo-test-utils</code> and once with <em>test</em> profile to add the test harness.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-dep-foo">⊕</label><input type="checkbox" id="mn-dep-foo" class="margin-toggle"><span class="marginnote">Dependency diagram for <code>foo</code> library test.</span><p class="svg"><img src="/images/03-foo-test-profile.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-dep-foo">⊕</label><input type="checkbox" id="mn-dep-foo" class="margin-toggle"><span class="marginnote">Dependency diagram for <code>foo</code> library test.</span><p class="svg"><img src="/images/03-foo-test-profile.svg" alt=""></p>
 </figure>
 <p>Time to write some tests!</p>
 <figure><label class="margin-toggle" for="mn-foo-test-lib">⊕</label><input type="checkbox" id="mn-foo-test-lib" class="margin-toggle"><span class="marginnote">Contents of <code>foo-test-utils/src/lib.rs</code>.</span><div class="source-container"><pre class="source good"><code><span class="line">use foo::Foo;</span>
@@ -384,7 +384,7 @@ This approach allows you to test only the public interface of the <code>foo</cod
 </code></pre></div>
 </figure>
 <p>The test above compiles fine because cargo links the test and <code>foo_test_utils</code> with the <em>dev</em> version of <code>foo</code>.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-foo-test-dep-diag">⊕</label><input type="checkbox" id="mn-foo-test-dep-diag" class="margin-toggle"><span class="marginnote">Dependency diagram for <code>foo_test</code> integration test.</span><p class="svg"><img src="/images/03-foo-dev-profile.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-foo-test-dep-diag">⊕</label><input type="checkbox" id="mn-foo-test-dep-diag" class="margin-toggle"><span class="marginnote">Dependency diagram for <code>foo_test</code> integration test.</span><p class="svg"><img src="/images/03-foo-dev-profile.svg" alt=""></p>
 </figure>
 <p>Quasi-circular dependencies are confusing.
 They also increase the incremental compilation time considerably.

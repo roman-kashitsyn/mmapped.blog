@@ -38,7 +38,7 @@ We need to compute how much water (in square units) accumulates between the buil
     <em>Input</em> </td><td colspan="1" class="align-l"> <code>0 1 0 2 1 0 1 3 2 1 2 1</code> </td></tr><tr><td colspan="1" class="align-r">
     <em>Output</em> </td><td colspan="1" class="align-l"> <code>6</code> </td></tr></tbody></table>
 <p><br></p>
-<figure><label class="margin-toggle" for="mn-example">⊕</label><input type="checkbox" id="mn-example" class="margin-toggle"><span class="marginnote">The configuration of bars with heights 0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1, and the water trapped by this configuration.</span><img src="/images/04-viewmat-2d.png">
+<figure><label class="margin-toggle" for="mn-example">⊕</label><input type="checkbox" id="mn-example" class="margin-toggle"><span class="marginnote">The configuration of bars with heights 0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1, and the water trapped by this configuration.</span><img src="/images/04-viewmat-2d.png" alt="">
 </figure>
 </section>
 <section><h2 id="a-solution"><a href="#a-solution">A solution</a></h2>
@@ -238,13 +238,13 @@ Our pseudo-graphics look quite impressive already, but we can do even better.
 <div class="source-container"><pre class="source j"><code><span class="line">    require 'viewmat'</span>
 <span class="line">    viewmat pic H</span>
 </code></pre></div>
-<figure><img src="/images/04-viewmat-2d-raw.png">
+<figure><img src="/images/04-viewmat-2d-raw.png" alt="">
 </figure>
 <p>That image looks quite good, but the colors are too psychedelic.
 Let’s use a more neutral color scheme.</p>
 <div class="source-container"><pre class="source j"><code><span class="line">    (255 255 255 , 0 0 128 ,: 128 128 128) viewmat pic H</span>
 </code></pre></div>
-<figure><img src="/images/04-viewmat-2d.png">
+<figure><img src="/images/04-viewmat-2d.png" alt="">
 </figure>
 <p>Ah, much better!
 Now you know how I got the picture for the example.</p>
@@ -253,7 +253,7 @@ However, this approach needs more configuration and is slightly more cumbersome 
 <div class="source-container"><pre class="source j"><code>    require 'plot'
     'sbar;color gray,blue;aspect 0.5;barwidth 1;edgesize 0;frame 0;labels 0 1' plot H ,:  ((&gt;./\ &lt;. &gt;./\.)-]) H
 </code></pre></div>
-<figure><img src="/images/04-plot-2d.png">
+<figure><img src="/images/04-plot-2d.png" alt="">
 </figure>
 </section>
 <section><h2 id="3d"><a href="#3d">Breaking out of Flatland</a></h2>

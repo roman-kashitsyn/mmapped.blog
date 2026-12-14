@@ -7,7 +7,7 @@
 {"@context":"https://schema.org","@type":"BlogPosting","headline":"Fungible tokens: payment flows","url":"https://mmapped.blog/posts/10-payment-flows.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://mmapped.blog/posts/10-payment-flows.html"},"datePublished":"2022-09-21","dateModified":"2022-09-21","wordCount":2038,"license":"http://creativecommons.org/licenses/by/4.0/","author":{"@type":"Person","givenName":"Roman","familyName":"Kashitsyn"},"publisher":{"@type":"Person","givenName":"Roman","familyName":"Kashitsyn"},"description":"Payment flows for fungible tokens on the Internet Computer.","keywords":["blockchain"]}
 </script></head><body><header><nav><ul><li><a class="blog-title" href="/index.html"><img class="logo grayscale" src="/images/logo.svg" alt="logo: circled capital letter M">mmap(blog)</a></li><li><a href="/posts.html">Posts</a></li><li><a href="/notes/index.html">Notes</a></li><li><a href="/feed.xml">Feed</a></li></ul></nav></header><hr><article><h1 class="article-title"><a href="/posts/10-payment-flows.html">Fungible tokens: payment flows</a></h1><span class="post-attrs"><span class="attr-date" title="First published"><span class="icon">✑</span><time datetime="2022-09-21">2022-09-21</time></span><span class="post-keywords"><a class="keyword-link" href="/notes/blockchain.html">blockchain</a></span><span class="post-icons"></span></span>
 <hr>
-<ul class="toc toc-level-1"><li class="toc toc-level-1"><a href="#introduction">Introduction</a></li><li class="toc toc-level-1"><a href="#prerequisites">Prerequisites</a><ul class="toc toc-level-2"><li class="toc toc-level-2"><a href="#the-payment-scenario">The payment scenario</a></li><li class="toc toc-level-2"><a href="#participants">Participants</a></li><li class="toc toc-level-2"><a href="#payment-phases">Payment phases</a></li></ul></li><li class="toc toc-level-1"><a href="#invoice-account">Invoice account</a></li><li class="toc toc-level-1"><a href="#approve-transfer-from">Approve-transfer-from</a></li><li class="toc toc-level-1"><a href="#transfer-notify">Transfer-notify</a></li><li class="toc toc-level-1"><a href="#transfer-notify">Transfer-fetch</a></li><li class="toc toc-level-1"><a href="#conclusion">Conclusion</a></li></ul><hr>
+<ul class="toc toc-level-1"><li class="toc toc-level-1"><a href="#introduction">Introduction</a></li><li class="toc toc-level-1"><a href="#prerequisites">Prerequisites</a><ul class="toc toc-level-2"><li class="toc toc-level-2"><a href="#the-payment-scenario">The payment scenario</a></li><li class="toc toc-level-2"><a href="#participants">Participants</a></li><li class="toc toc-level-2"><a href="#payment-phases">Payment phases</a></li></ul></li><li class="toc toc-level-1"><a href="#invoice-account">Invoice account</a></li><li class="toc toc-level-1"><a href="#approve-transfer-from">Approve-transfer-from</a></li><li class="toc toc-level-1"><a href="#transfer-notify">Transfer-notify</a></li><li class="toc toc-level-1"><a href="#transfer-fetch">Transfer-fetch</a></li><li class="toc toc-level-1"><a href="#conclusion">Conclusion</a></li></ul><hr>
 
 <section><h2 id="introduction"><a href="#introduction">Introduction</a></h2>
 <p>In the previous article, <a href="/posts/09-fungible-tokens-101.html">Fungible tokens 101</a>, I introduced the concept of a ledger and various extensions that can help us solve practical problems.
@@ -22,11 +22,11 @@ I choose an option to pay in <span class="smallcaps">wxdr</span>.</p>
 <h3 id="participants"><a href="#participants">Participants</a></h3>
 <p>Each flow will involve the following participants:</p>
 <table><tbody><tr><td colspan="1" class="align-l">
-<img class="grayscale" src="/images/10-me.png"> </td><td colspan="1" class="align-l"> <em>Me</em>: a merry human sitting in front of a computer and ordering a new laptop. </td></tr><tr><td colspan="1" class="align-l">
-<img class="grayscale" src="/images/10-shop.png"> </td><td colspan="1" class="align-l"> <em>Shop</em>: an Internet Computer smart contract accepting orders. </td></tr><tr><td colspan="1" class="align-l">
-<img class="grayscale" src="/images/10-webpage.png"> </td><td colspan="1" class="align-l"> <em>Web page</em>: a spaghetti of markup, styling, and scripts serving the <em>shop</em> UI. </td></tr><tr><td colspan="1" class="align-l">
-<img class="grayscale" src="/images/10-wallet.png"> </td><td colspan="1" class="align-l"> <em>Wallet</em>: a trusty hardware wallet device, such as <a href="https://www.ledger.com/">Ledger</a> or <a href="https://trezor.io/">Trezor</a>, with a corresponding UI for interacting with the ledger, such as <a href="https://www.ledger.com/ledger-live">Ledger Live</a>. A more sophisticated wallet can smoothen the UX, but the ideas remain the same. </td></tr><tr><td colspan="1" class="align-l">
-<img class="grayscale" src="/images/10-ledger.png"> </td><td colspan="1" class="align-l"> <em>Ledger</em>: an Internet Computer smart contract processing payments. </td></tr></tbody></table>
+<img class="grayscale" src="/images/10-me.png" alt=""> </td><td colspan="1" class="align-l"> <em>Me</em>: a merry human sitting in front of a computer and ordering a new laptop. </td></tr><tr><td colspan="1" class="align-l">
+<img class="grayscale" src="/images/10-shop.png" alt=""> </td><td colspan="1" class="align-l"> <em>Shop</em>: an Internet Computer smart contract accepting orders. </td></tr><tr><td colspan="1" class="align-l">
+<img class="grayscale" src="/images/10-webpage.png" alt=""> </td><td colspan="1" class="align-l"> <em>Web page</em>: a spaghetti of markup, styling, and scripts serving the <em>shop</em> UI. </td></tr><tr><td colspan="1" class="align-l">
+<img class="grayscale" src="/images/10-wallet.png" alt=""> </td><td colspan="1" class="align-l"> <em>Wallet</em>: a trusty hardware wallet device, such as <a href="https://www.ledger.com/">Ledger</a> or <a href="https://trezor.io/">Trezor</a>, with a corresponding UI for interacting with the ledger, such as <a href="https://www.ledger.com/ledger-live">Ledger Live</a>. A more sophisticated wallet can smoothen the UX, but the ideas remain the same. </td></tr><tr><td colspan="1" class="align-l">
+<img class="grayscale" src="/images/10-ledger.png" alt=""> </td><td colspan="1" class="align-l"> <em>Ledger</em>: an Internet Computer smart contract processing payments. </td></tr></tbody></table>
 <h3 id="payment-phases"><a href="#payment-phases">Payment phases</a></h3>
 <p>All the payment flows we will analyze have three phases:
 </p>
@@ -75,7 +75,7 @@ I can transfer my tokens to this cell, and the shop can move tokens out because 
 </li></ol>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-invoice-account-seq">⊕</label><input type="checkbox" id="mn-invoice-account-seq" class="margin-toggle"><span class="marginnote">
   A sequence diagram for the invoice account payment flow.
-</span><img src="/images/10-invoice-id-flow.png">
+</span><img src="/images/10-invoice-id-flow.png" alt="">
 </figure>
 <p>The invoice account flow has a few interesting properties:
 </p>
@@ -145,7 +145,7 @@ The flow uses two new ledger primitives, <code>approve</code> and <code>transfer
 </li></ol>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-approve-transfer-from-seq">⊕</label><input type="checkbox" id="mn-approve-transfer-from-seq" class="margin-toggle"><span class="marginnote">
   A sequence diagram for the approve-transfer-from payment flow.
-</span><img src="/images/10-approve-flow.png">
+</span><img src="/images/10-approve-flow.png" alt="">
 </figure>
 <p>Let us see how this flow compares to the <a href="#invoice-account">invoice account</a> flow:
 </p>
@@ -199,7 +199,7 @@ The common way to address this issue is to add the <code>memo</code> argument to
 </li></ol>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-transfer-notify-seq">⊕</label><input type="checkbox" id="mn-transfer-notify-seq" class="margin-toggle"><span class="marginnote">
   A sequence diagram for the transfer-notify payment flow.
-</span><img src="/images/10-notify-flow.png">
+</span><img src="/images/10-notify-flow.png" alt="">
 </figure>
 <p>Let us check how this flow compares to the previous ones:
 </p>
@@ -220,7 +220,7 @@ The common way to address this issue is to add the <code>memo</code> argument to
     Still, there is a possibility that the notification will not get through if the destination is overloaded.
 </li></ul>
 </section>
-<section><h2 id="transfer-notify"><a href="#transfer-notify">Transfer-fetch</a></h2>
+<section><h2 id="transfer-fetch"><a href="#transfer-fetch">Transfer-fetch</a></h2>
 <p>The transfer-fetch flow relies on the ability to request details of past transactions from the ledger.
 After I transfer tokens to the shop, specifying the <em>Invoice ID</em> as the transaction memo, the ledger issues a unique transaction identifier.
 I can then pass this identifier to the shop as proof of my payment.
@@ -264,7 +264,7 @@ Below is the interface we expect from the ledger.</p>
 </li></ol>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-transfer-fetch-seq">⊕</label><input type="checkbox" id="mn-transfer-fetch-seq" class="margin-toggle"><span class="marginnote">
   A sequence diagram for the transfer-fetch payment flow.
-</span><img src="/images/10-fetch-flow.png">
+</span><img src="/images/10-fetch-flow.png" alt="">
 </figure>
 <ul class="bullets"><li>The ledger must process at least two messages: a <code>transfer</code> from me and a <code>fetch</code> request from the shop.
   </li><li>

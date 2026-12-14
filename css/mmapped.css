@@ -562,6 +562,12 @@ figure.medium-size svg {
     text-align: center;
 }
 
+/* Stands in for the obsolete <center>, which also centers blocks. */
+div.center > * {
+    margin-left: auto;
+    margin-right: auto;
+}
+
 figure.left p {
     text-align: left;
 }
@@ -839,7 +845,8 @@ h3 {
     font-family: var(--font-sans);
 }
 
-hr {
+hr,
+span.hr {
     display: block;
     height: 1px;
     width: 55%;
@@ -1240,6 +1247,7 @@ p.svg {
     }
 
     hr,
+    span.hr,
     section > p,
     article > footer,
     section > div.container,

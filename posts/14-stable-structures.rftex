@@ -177,7 +177,7 @@ Such types rely on an extension of this trait, providing this necessary metadata
 \code{BoundedStorable} types are analogous in their function to \href{https://doc.rust-lang.org/std/marker/trait.Sized.html}{\code{Sized}} types, except that the compiler cannot deduce serialized sizes for you.
 
 \begin{figure}
-\marginnote{mn-storable-trait}{
+\marginnote{mn-bounded-storable-trait}{
   Some data structures require their values to implement \code{BoundedStorable} trait to know how much space they need to allocate for each item.
 }
 \begin{code}[rust]

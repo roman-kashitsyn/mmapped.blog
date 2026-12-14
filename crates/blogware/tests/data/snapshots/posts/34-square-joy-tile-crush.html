@@ -55,7 +55,7 @@ Matrix rows will correspond to columns in the interface and vice-versa.</p>
 <span class="line">   viewboard =. {{ (255 255 255 , 0 0 128 ,: 128 128 128) viewmat |: y }}</span>
 <span class="line">   viewboard Board</span>
 </code></pre></div>
-<figure><img src="/images/34-original-board.jpg">
+<figure><img src="/images/34-original-board.jpg" alt="">
 </figure>
 <p>Ah, much better.
 The whitespace corresponds to the space,
@@ -92,7 +92,7 @@ and <a href="https://code.jsoftware.com/wiki/Vocabulary/comma#dyadic">append</a>
 <span class="line">0 5 1 2 5 1 5 5 2</span>
 <span class="line">   viewboard gravity Board</span>
 </code></pre></div>
-<figure><img src="/images/34-gravity-applied.jpg">
+<figure><img src="/images/34-gravity-applied.jpg" alt="">
 </figure>
 <p>The <code>&quot;1</code> annotation tells the <span class="smallcaps">j</span> interpreter that we intended the <code>gravity</code> function to work on one-dimensional arrays.
 When we apply this function to a matrix, the interpreter automatically maps the function over each row.</p>
@@ -222,8 +222,8 @@ and sum the results.</p>
 </code></pre></div>
 <figure><label class="margin-toggle" for="sn-explosion-mask">⊕</label><input type="checkbox" id="sn-explosion-mask" class="margin-toggle"><span class="marginnote">
   Side by side: the board before the explosion (left) and the mask of tiles eligible for explosion (right).
-</span><img src="/images/34-gravity-applied.jpg">
-<img src="/images/34-explosion-mask.jpg">
+</span><img src="/images/34-gravity-applied.jpg" alt="">
+<img src="/images/34-explosion-mask.jpg" alt="">
 </figure>
 <p>One last annoyance is that our expression depends on the constant <code>K</code>.
 We can make it less context-dependent by computing the set of unique positive tile types on the board.
@@ -259,15 +259,15 @@ We implement the explosion by multiplying the board by the inverse of that mask.
 </code></pre></div>
 <figure><label class="margin-toggle" for="sn-board-after-explosion">⊕</label><input type="checkbox" id="sn-board-after-explosion" class="margin-toggle"><span class="marginnote">
   Side by side: the board before and after tile explosion.
-</span><img src="/images/34-gravity-applied.jpg">
-<img src="/images/34-exploded-board.jpg">
+</span><img src="/images/34-gravity-applied.jpg" alt="">
+<img src="/images/34-exploded-board.jpg" alt="">
 </figure>
 <p>Let’s see what happens when we add gravity.
 </p>
 <figure><label class="margin-toggle" for="sn-explosion-gravity">⊕</label><input type="checkbox" id="sn-explosion-gravity" class="margin-toggle"><span class="marginnote">
   Side by side: the board right after tile explosion and after the gravity action.
-</span><img src="/images/34-exploded-board.jpg">
-<img src="/images/34-exploded-gravity-board.jpg">
+</span><img src="/images/34-exploded-board.jpg" alt="">
+<img src="/images/34-exploded-gravity-board.jpg" alt="">
 </figure>
 <p>Look, there are more tiles to explode now!
 We shall keep updating the board until it stops changing.
@@ -280,8 +280,8 @@ Luckily, <span class="smallcaps">j</span> gives us a perfect operator for that: 
 </code></pre></div>
 <figure><label class="margin-toggle" for="sn-full-update">⊕</label><input type="checkbox" id="sn-full-update" class="margin-toggle"><span class="marginnote">
   Side by side: the example board after the gravity applied and the stabilized final board.
-</span><img src="/images/34-gravity-applied.jpg">
-<img src="/images/34-board-final.jpg">
+</span><img src="/images/34-gravity-applied.jpg" alt="">
+<img src="/images/34-board-final.jpg" alt="">
 </figure>
 <p>Before we close, let’s see what happens when we imitate the player’s move by swapping two tiles (the fifth row, the second, and the third columns).</p>
 <div class="source-container"><pre class="source"><code><span class="line">   <em>NB. swaps items in the right arg according to the spec in the left arg.</em></span>
@@ -292,8 +292,8 @@ Luckily, <span class="smallcaps">j</span> gives us a perfect operator for that: 
 </code></pre></div>
 <figure><label class="margin-toggle" for="sn-after-swap">⊕</label><input type="checkbox" id="sn-after-swap" class="margin-toggle"><span class="marginnote">
   Side by side: the stabilized board with two tiles swapped and the updated board after the move.
-</span><img src="/images/34-swap-tiles.jpg">
-<img src="/images/34-update-after-swap.jpg">
+</span><img src="/images/34-swap-tiles.jpg" alt="">
+<img src="/images/34-update-after-swap.jpg" alt="">
 </figure>
 <p>That’s it!
 We implemented the core game mechanics with only four lines of code:</p>

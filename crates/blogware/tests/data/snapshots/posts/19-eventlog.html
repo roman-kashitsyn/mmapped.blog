@@ -36,7 +36,7 @@ We preferred to avoid pre-upgrade hooks altogether to eliminate the possibility 
     The canister applies <em>state transitions</em> <math xmlns="http://www.w3.org/1998/Math/MathML" class="math"><msub><mi>T</mi><mi>i</mi></msub></math> to its states <math xmlns="http://www.w3.org/1998/Math/MathML" class="math"><msub><mi>S</mi><mi>i</mi></msub></math> on the Wasm heap (designated with a circle) and marshals the state through stable memory on upgrades.
     This approach requires state representations to be backward compatible only within the scope of a single upgrade.
     The number of instructions needed for an upgrade is proportional to the state size.
-  </span><p class="svg"><img src="/images/19-traditional-upgrade.svg"></p>
+  </span><p class="svg"><img src="/images/19-traditional-upgrade.svg" alt=""></p>
 </figure>
 <p>  On the other hand, we didn’t want to invest much time crafting an efficient data layout using the <a href="/posts/14-stable-structures.html"><code>stable-structures</code></a> package.
   All our data structures were in flux; we didn’t want to commit to a specific representation too early.</p>
@@ -45,7 +45,7 @@ We preferred to avoid pre-upgrade hooks altogether to eliminate the possibility 
     The canister applies <em>state transitions</em> <math xmlns="http://www.w3.org/1998/Math/MathML" class="math"><msub><mi>T</mi><mi>i</mi></msub></math> to its states <math xmlns="http://www.w3.org/1998/Math/MathML" class="math"><msub><mi>S</mi><mi>i</mi></msub></math> persisted in stable memory.
     This approach trades the flexibility of state representation for the predictability and safety of upgrades.
     The number of instructions needed for an upgrade is constant.
-  </span><p class="svg"><img src="/images/19-stable-memory-only.svg"></p>
+  </span><p class="svg"><img src="/images/19-stable-memory-only.svg" alt=""></p>
 </figure>
 <p>Luckily, the problem has peculiarities we could exploit.
 All of the minter’s state modifications are expensive: minting ckBTC requires the caller to invest at least a few dollars into a transaction on the Bitcoin network.
@@ -63,7 +63,7 @@ The event carries enough context to allow us to reproduce the state modification
     The <code>post_upgrade</code> hook applies all recorded transitions to the initial state to recompute the last snapshot.
     The number of instructions required for an upgrade is proporional to the number of state transitions.
     Note the absense of <code>pre_upgrade</code> hook.
-  </span><p class="svg"><img src="/images/19-event-log-upgrade.svg"></p>
+  </span><p class="svg"><img src="/images/19-event-log-upgrade.svg" alt=""></p>
 </figure>
 <p>On upgrade, the minter starts from an empty state and replays events from the log.
 This approach might sound inefficient, but it works great in our case:</p>
@@ -94,7 +94,7 @@ This approach might work, but it takes a lot of work to implement and requires a
 <em>Events</em> record effects of productive requests on the canister state.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-request-event">⊕</label><input type="checkbox" id="mn-request-event" class="margin-toggle"><span class="marginnote">
     Requests such as ingress messages come from the outside world and can trigger zero or more events.
-  </span><p class="svg"><img src="/images/19-request-event.svg"></p>
+  </span><p class="svg"><img src="/images/19-request-event.svg" alt=""></p>
 </figure>
 <p>Let’s use the minter’s <a href="https://sourcegraph.com/github.com/dfinity/ic@1cbf1f39d31bc426c1e15b073c4ac86d75056bb2/-/blob/rs/bitcoin/ckbtc/minter/ckbtc_minter.did?L253"><code>update_balance</code></a> flow as an example:</p>
 <ol class="circled"><li data-num-glyph="①">

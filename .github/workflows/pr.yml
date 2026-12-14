@@ -66,9 +66,16 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
 
-      # Fails, and so stops the deployment, if the site has any error.
-      - name: Render the site
-        run: make render DEST=site
+      # Ubuntu's tidy package is tidy-html5.
+      - name: Install tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends tidy
+
+      # Fails, and so stops the deployment, if the site has any error or any page
+      # has invalid HTML.
+      - name: Render and tidy the site
+        run: make tidy DEST=site
 
       # A push to main deploys to production; a pull request deploys a preview under
       # the name of its branch. Pull requests from forks have no access to the token,

@@ -9,7 +9,7 @@
 <hr>
 <ul class="toc toc-level-1"><li class="toc toc-level-1"><a href="#day-03">Day 3: Lobby</a></li><li class="toc toc-level-1"><a href="#day-07">Day 7: Laboratories</a></li><li class="toc toc-level-1"><a href="#day-08">Day 8: Playground</a></li><li class="toc toc-level-1"><a href="#day-09">Day 9: Movie theater</a></li><li class="toc toc-level-1"><a href="#day-10">Day 10: Factory</a><ul class="toc toc-level-2"><li class="toc toc-level-2"><a href="#tenthmascot-solution">Divide and conquer</a></li></ul></li><li class="toc toc-level-1"><a href="#day-11">Day 11: Reactor</a></li><li class="toc toc-level-1"><a href="#day-12">Day 12: Christmas tree farm</a></li></ul><hr>
 
-<section><figure><label class="margin-toggle" for="mn-aoc-screen">⊕</label><input type="checkbox" id="mn-aoc-screen" class="margin-toggle"><span class="marginnote">A screenshot of the 2025 event page.</span><img src="/images/46-aoc-2025.webp">
+<section><figure><label class="margin-toggle" for="mn-aoc-screen">⊕</label><input type="checkbox" id="mn-aoc-screen" class="margin-toggle"><span class="marginnote">A screenshot of the 2025 event page.</span><img src="/images/46-aoc-2025.webp" alt="">
 </figure>
 <p>Advent of Code 2025 lasted only <a href="https://adventofcode.com/2025/about#faq_num_days">12 days</a>.
 I liked the shorter format since keeping up with puzzles for over three weeks in previous years was challenging.</p>
@@ -62,7 +62,7 @@ we get the following recurrence:</p>
 The beam starts at the top and splits into two beams each time it reaches a <em>splitter</em>.
 The first part asks us to count how many splitters the beam reaches;
 the second part asks how many paths the beam can take through the maze.</p>
-<figure class="center"><img src="/images/46-day07.gif">
+<figure class="center"><img src="/images/46-day07.gif" alt="">
 </figure>
 <p>My programming career started with physics simulations,
 which remain close to my heart.
@@ -316,7 +316,7 @@ If this number is odd,
 the point lies within the polygon.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-ray-intersection">⊕</label><input type="checkbox" id="mn-ray-intersection" class="margin-toggle"><span class="marginnote">
    A horizontal ray from point <math xmlns="http://www.w3.org/1998/Math/MathML" class="math"><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">,</mo><mi>y</mi><mo stretchy="false">)</mo></math> intersecting a vertical polygon edge.
-</span><p class="svg"><img src="/images/46-ray-intersection.svg"></p>
+</span><p class="svg"><img src="/images/46-ray-intersection.svg" alt=""></p>
 </figure>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-comment">/// Checks whether a point lies in a polygon.</span></span>
 <span class="line"><span class="hl-kw">fn</span> <span class="hl-defun">point_in_polygon</span>(<span class="hl-var">p</span>: <span class="hl-id">Point</span>, <span class="hl-var">vertices</span>: &amp;[<span class="hl-id">Point</span>]) -&gt; <span class="hl-id">bool</span> {</span>
@@ -344,7 +344,7 @@ Note that the lines must <em>cross</em>, not just <em>touch</em>
 (hence the strong inequalities in <code>lines_cross</code>).</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-lines-cross">⊕</label><input type="checkbox" id="mn-lines-cross" class="margin-toggle"><span class="marginnote">
    Horizontal line a-b crossing vertical line c-d.
-</span><p class="svg"><img src="/images/46-lines-cross.svg"></p>
+</span><p class="svg"><img src="/images/46-lines-cross.svg" alt=""></p>
 </figure>
 <div class="source-container"><pre class="source rust"><code><span class="line"><span class="hl-comment">/// Checks whether line a-b crosses line c-d.</span></span>
 <span class="line"><span class="hl-comment">/// Both lines must be parallel to one of the axis.</span></span>

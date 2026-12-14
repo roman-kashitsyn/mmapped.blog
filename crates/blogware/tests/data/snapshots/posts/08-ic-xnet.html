@@ -28,7 +28,7 @@ This setup might be counter-intuitive: nodes from different subnets might someti
     Two three-node subnets located in three data centers.
     Solid lines represent peer-to-peer communication within a subnet; dotted lines — cross-subnet communication.
     Not all XNet connections are present in the picture.
-  </span><p class="svg"><img src="/images/08-subnets.svg"></p>
+  </span><p class="svg"><img src="/images/08-subnets.svg" alt=""></p>
 </figure>
 <p>XNet protocol is not limited to the same-datacenter communication; any node from one subnet can talk to any other node from another subnet.
 However, the replica prefers contacting close<label class="margin-toggle sidenote-number" for="mn-proximity"></label><input type="checkbox" id="mn-proximity" class="margin-toggle"><span class="sidenote">
@@ -43,7 +43,7 @@ Each message in the stream gets a unique monotonically increasing index.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-message-streams">⊕</label><input type="checkbox" id="mn-message-streams" class="margin-toggle"><span class="marginnote">
     The flow of messages within a subnet.
     Canisters push messages into their output queues; the stream builder picks up these messages and constructs a flat outgoing message stream for each subnet.
-  </span><p class="svg"><img src="/images/08-message-streams.svg"></p>
+  </span><p class="svg"><img src="/images/08-message-streams.svg" alt=""></p>
 </figure>
 <p>The component merging the queues (aptly called <em>stream builder</em>) should satisfy a few constraints:
 </p>
@@ -65,7 +65,7 @@ Each message in the stream gets a unique monotonically increasing index.</p>
 Consensus includes several types of messages into blocks, such as user ingress messages, Bitcoin transactions (for subnets with enabled Bitcoin integration), and inter-canister messages from other subnets.
 We call messages paired with the data required for their validation a <em>payload</em>.
 We call components that pull payloads from the network <em>payload builders</em>.</p>
-<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-payloads">⊕</label><input type="checkbox" id="mn-payloads" class="margin-toggle"><span class="marginnote">The consensus algorithm aggregates messages from the outside world into blocks.</span><p class="svg"><img src="/images/08-block-payloads.svg"></p>
+<figure class="grayscale-diagram"><label class="margin-toggle" for="mn-payloads">⊕</label><input type="checkbox" id="mn-payloads" class="margin-toggle"><span class="marginnote">The consensus algorithm aggregates messages from the outside world into blocks.</span><p class="svg"><img src="/images/08-block-payloads.svg" alt=""></p>
 </figure>
 <p>XNet payload builder pulls messages from nodes assigned to other subnets using a simple HTTP protocol.
 <em>XNet endpoint</em> is a component that serves messages destined for other subnets over secure TLS connections, accepting connections only from other nodes<label class="margin-toggle sidenote-number" for="sn-xnet-tls"></label><input type="checkbox" id="sn-xnet-tls" class="margin-toggle"><span class="sidenote">This measure does not imply privacy because malicious nodes can access the data; but ensures that network providers cannot read the messages.</span>.
@@ -74,7 +74,7 @@ XNet endpoint fetches the complete list of nodes, their subnet assignment, IP ad
     The data flow in the XNet protocol.
     Subnet <span class="math">Y</span> produces a signed stream of messages for subnet X and exposes this stream via an HTTP endpoint.
     Subnet <span class="math">X</span> pulls messages from one of the nodes on subnet Y.
-  </span><p class="svg"><img src="/images/08-xnet-endpoint.svg"></p>
+  </span><p class="svg"><img src="/images/08-xnet-endpoint.svg" alt=""></p>
 </figure>
 </section>
 <section><h2 id="garbage-collection"><a href="#garbage-collection">Garbage collection</a></h2>
@@ -103,7 +103,7 @@ Subnet <span class="math">X</span> gets a prefix of <span class="math">Y</span>�
     In previous communications, subnet <span class="math">Y</span> consumed messages <span class="math">[0,10)</span> from <span class="math">X</span>’s stream and has recently received messages <span class="math">10</span> and <span class="math">11</span>.
     Now, subnet <span class="math">X</span> receives a prefix of <span class="math">Y</span>’s stream and the matching header and removes messages <span class="math">10</span> and <span class="math">11</span> from its stream because <span class="math">Y</span> will not need them anymore.
     <span class="math">X</span> also includes signals for the newly received messages into the <span class="math">X → Y</span> stream header and removes an obsolete signal for message <span class="math">Y<sub>1</sub></span> it consumed before.
-  </span><p class="svg"><img src="/images/08-signals.svg"></p>
+  </span><p class="svg"><img src="/images/08-signals.svg" alt=""></p>
 </figure>
 <p>Signals and stream messages are like snakes eating each other’s tails on the <a href="https://theneverendingstory.fandom.com/wiki/Auryn">Auryn</a>: the sender drops messages when it sees signals, and the receiver drops signals when it sees stream bounds advancing.</p>
 </section>
@@ -114,7 +114,7 @@ In the previous article, we have seen how nodes use threshold signatures on <a h
 The XNet protocol relies on the same trick: nodes include streams destined for other subnets into their state trees and use threshold signatures as proofs of authenticity for nodes from other subnets.</p>
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-certification">⊕</label><input type="checkbox" id="mn-certification" class="margin-toggle"><span class="marginnote">
     The encoding of subnet message streams in the <a href="/posts/02-ic-state-machine-replication.html#state-trees">state tree</a>.
-  </span><p class="svg"><img src="/images/08-certification.svg"></p>
+  </span><p class="svg"><img src="/images/08-certification.svg" alt=""></p>
 </figure>
 <p>Conceptually, a node requesting messages from a subnet is not different from a client requesting a response.
 This similarity allows us to use the same<label class="margin-toggle sidenote-number" for="sn-same-auth"></label><input type="checkbox" id="sn-same-auth" class="margin-toggle"><span class="sidenote">

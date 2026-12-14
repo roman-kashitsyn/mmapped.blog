@@ -36,7 +36,7 @@ This article describes one example that stuck with me from the start of my progr
 </li></ul>
 <figure class="grayscale-diagram medium-size"><label class="margin-toggle" for="mn-numeric-tower">⊕</label><input type="checkbox" id="mn-numeric-tower" class="margin-toggle"><span class="marginnote">
     A few floors of the <a href="https://en.wikipedia.org/wiki/Number">numeric</a> tower represented as a <a href="https://en.wikipedia.org/wiki/Venn_diagram">Venn diagram</a>.
-  </span><p class="svg"><img src="/images/23-numeric-tower.svg"></p>
+  </span><p class="svg"><img src="/images/23-numeric-tower.svg" alt=""></p>
 </figure>
 <p>The tower goes up and includes real numbers, complex numbers, quaternions, etc.</p>
 </section>
@@ -201,7 +201,7 @@ We can add a universal <code>Number</code> type to reclaim this property.</p>
 When we add two numbers of different types, we convert the simpler type to the more complex one using the previously discussed type conversion functions.
 We then apply the binary operator dealing with numbers of the same promoted type.
 Finally, we demote the result to the simplest type that can hold the value.</p>
-<figure><label class="margin-toggle" for="mn-universal-number">⊕</label><input type="checkbox" id="mn-universal-number" class="margin-toggle"><span class="marginnote">
+<figure><label class="margin-toggle" for="mn-type-promotion">⊕</label><input type="checkbox" id="mn-type-promotion" class="margin-toggle"><span class="marginnote">
   Reducing the boilerplate with type promotion.
 </span><div class="source-container"><pre class="source haskell"><code><span class="line"><span class="hl-kw">data</span> <span class="hl-typedef">Number</span> = <span class="hl-id">Nat</span> <span class="hl-id">Natural</span> | <span class="hl-id">Int</span> <span class="hl-id">Integer</span></span>
 <span class="line"></span>

@@ -148,7 +148,7 @@ combines each row horizontally,
 and then combines the rows vertically.
 
 \begin{figure}
-\marginnote{mn-box-combinators}{
+\marginnote{mn-array-box-combinators}{
   Box combinators operating on arrays of boxes.
 }
 \begin{code}[text,center]

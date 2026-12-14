@@ -257,7 +257,7 @@ We then apply the binary operator dealing with numbers of the same promoted type
 Finally, we demote the result to the simplest type that can hold the value.
 
 \begin{figure}
-\marginnote{mn-universal-number}{
+\marginnote{mn-type-promotion}{
   Reducing the boilerplate with type promotion.
 }
 \begin{code}[haskell]

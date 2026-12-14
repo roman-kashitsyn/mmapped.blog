@@ -32,7 +32,7 @@ A <em>reference</em> is the address of an object that we can use to access the o
   The value is number five, which has no inherent type.
   The object is a 16-bit integer stored at address <code>0x0300</code> (<a href="https://en.wikipedia.org/wiki/Endianness">little-endian</a>).
   The memory contains a <em>reference</em> to the number, represented as a pointer to address <code>0x0300</code>.
-</span><p class="svg"><img src="/images/15-objects-values-references.svg"></p>
+</span><p class="svg"><img src="/images/15-objects-values-references.svg" alt=""></p>
 </figure>
 <p>System programming languages, such as C++ and Rust, force the programmer to deal with the distinction between objects and references.
 This distinction allows us to write blazingly fast code, but it comes with a high price: it is a never-ending source of bugs.
@@ -323,7 +323,7 @@ In other words, the package defining the trait must depend on the package defini
 <figure class="grayscale-diagram"><label class="margin-toggle" for="mn-orphan-rules">⊕</label><input type="checkbox" id="mn-orphan-rules" class="margin-toggle"><span class="marginnote">
   Orphan rules in Rust demand that a trait implementation resides in the crate defining the trait or the crate defining the type.
   Boxes represent separate crates, arrows—crate dependencies.
-</span><p class="svg"><img src="/images/15-orphan-rules.svg"></p>
+</span><p class="svg"><img src="/images/15-orphan-rules.svg" alt=""></p>
 </figure>
 <p>These rules make it easy for the compiler to guarantee <em>coherence</em>, which is a smart way to say that all parts of your program see the same trait implementation for a particular type.
 In exchange, this rule significantly complicates integrating traits and types from unrelated libraries.</p>
