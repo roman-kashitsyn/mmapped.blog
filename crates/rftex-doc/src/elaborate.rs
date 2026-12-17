@@ -30,6 +30,8 @@ pub struct Elaborated<T> {
     pub doc: T,
     /// Every `\nameref`, `\ref` and `\bibref` of the document.
     pub references: Vec<Reference>,
+    /// Locates the section and subsection anchors in document order.
+    pub anchors: Vec<TextRange>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -312,11 +314,11 @@ fn flush_inlines(pending: &mut Vec<Inline>, out: &mut Vec<Flat>) {
 /// An item of the body before sections are formed.
 enum Flat {
     Block(Block),
-    Section(Heading),
+    Section(TextRange, Heading),
     /// `\section*`, with the range of its name.
     AnonymousSection(TextRange),
-    /// `\subsection`, with the range of its name.
-    Subsection(TextRange, Heading),
+    /// Carries the command range, anchor range and heading.
+    Subsection(TextRange, TextRange, Heading),
 }
 
 /// What a node contributes to the document.
@@ -406,6 +408,7 @@ fn span(sym: Sym) -> Option<fn(Vec<Inline>) -> Inline> {
 struct Elaborator {
     diagnostics: Vec<Diagnostic>,
     references: Vec<Reference>,
+    anchors: Vec<TextRange>,
     /// The innermost link scope around the content being elaborated.
     link_scope: Option<LinkScope>,
 }
@@ -415,6 +418,7 @@ impl Elaborator {
         Elaborated {
             doc,
             references: self.references,
+            anchors: self.anchors,
             diagnostics: self.diagnostics,
         }
     }
@@ -484,7 +488,7 @@ impl Elaborator {
             return (meta, Vec::new());
         };
         let flat = self.flat_blocks(body);
-        let blocks = self.sections(flat);
+        let (blocks, anchors) = self.sections(flat);
         for &(extra, extra_body) in &documents[1..] {
             self.error(
                 Diagnostic::new(extra.range, "a file can hold only one document")
@@ -495,6 +499,7 @@ impl Elaborator {
             let flat = self.flat_blocks(extra_body);
             self.sections(flat);
         }
+        self.anchors = anchors;
         (meta, blocks)
     }
 
@@ -632,7 +637,7 @@ impl Elaborator {
 
     /// Nests flat content into sections and subsections. Content before the
     /// first heading forms a section without a title.
-    fn sections(&mut self, flat: Vec<Flat>) -> Vec<Block> {
+    fn sections(&mut self, flat: Vec<Flat>) -> (Vec<Block>, Vec<TextRange>) {
         enum Open {
             Preamble,
             Anonymous(TextRange),
@@ -660,6 +665,7 @@ impl Elaborator {
         }
 
         let mut out = Vec::new();
+        let mut anchors = Vec::new();
         let mut open = Open::Preamble;
         let mut body = Vec::new();
         let mut subsection: Option<(Heading, Vec<Block>)> = None;
@@ -672,7 +678,7 @@ impl Elaborator {
                     }
                     continue;
                 }
-                Flat::Subsection(range, heading) => {
+                Flat::Subsection(range, anchor, heading) => {
                     let message = "\\subsection is not allowed in a section without a title";
                     match &open {
                         Open::Named(_) => {
@@ -682,6 +688,7 @@ impl Elaborator {
                                     body: blocks,
                                 });
                             }
+                            anchors.push(anchor);
                             subsection = Some((heading, Vec::new()));
                         }
                         Open::Anonymous(section) => self.error(
@@ -695,7 +702,10 @@ impl Elaborator {
                     }
                     continue;
                 }
-                Flat::Section(heading) => Open::Named(heading),
+                Flat::Section(anchor, heading) => {
+                    anchors.push(anchor);
+                    Open::Named(heading)
+                }
                 Flat::AnonymousSection(range) => Open::Anonymous(range),
             };
             let previous = std::mem::replace(&mut open, next);
@@ -707,7 +717,7 @@ impl Elaborator {
             );
         }
         close(open, body, subsection, &mut out);
-        out
+        (out, anchors)
     }
 
     fn classify(&mut self, node: &Node) -> Classified {
@@ -738,21 +748,24 @@ impl Elaborator {
             return Classified::Inline(inline);
         }
         let block = match (name.sym, args) {
-            (Sym::Section, [symbol!(anchor), nodes!(title), ..]) => {
-                return Classified::Mark(Flat::Section(Heading {
-                    anchor: anchor.clone(),
-                    title: self.title(name, title),
-                }));
+            (Sym::Section, [arg @ symbol!(anchor), nodes!(title), ..]) => {
+                return Classified::Mark(Flat::Section(
+                    arg.range,
+                    Heading {
+                        anchor: anchor.clone(),
+                        title: self.title(name, title),
+                    },
+                ));
             }
             (Sym::SectionStar, _) => {
                 return Classified::Mark(Flat::AnonymousSection(name.range));
             }
-            (Sym::Subsection, [symbol!(anchor), nodes!(title), ..]) => {
+            (Sym::Subsection, [arg @ symbol!(anchor), nodes!(title), ..]) => {
                 let heading = Heading {
                     anchor: anchor.clone(),
                     title: self.title(name, title),
                 };
-                return Classified::Mark(Flat::Subsection(name.range, heading));
+                return Classified::Mark(Flat::Subsection(name.range, arg.range, heading));
             }
             (Sym::Cite, [nodes!(body), ..]) => {
                 return Classified::Inline(Inline::Cite(self.inlines(body)));

@@ -151,6 +151,8 @@ impl Entry {
 #[derive(Clone, Debug, Default)]
 pub struct Bibliography {
     pub entries: Vec<Entry>,
+    /// Locates each key in the same order as `entries`.
+    pub key_ranges: Vec<TextRange>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -164,7 +166,10 @@ pub fn parse(src: &str) -> Bibliography {
         let start = parser.pos;
         match parser.item() {
             Ok(Some(raw)) => match raw.classify() {
-                Ok(entry) => bibliography.entries.push(entry),
+                Ok(entry) => {
+                    bibliography.entries.push(entry);
+                    bibliography.key_ranges.push(raw.key_range);
+                }
                 Err(diagnostics) => bibliography.diagnostics.extend(diagnostics),
             },
             Ok(None) => {}

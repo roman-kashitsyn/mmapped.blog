@@ -14,6 +14,23 @@ use crate::bib::Entry;
 use crate::diagnostic::Diagnostic;
 use crate::document::Block;
 
+/// Names the page that lists all notes.
+pub const NOTE_LIST: &str = "index";
+
+/// Reports a note whose name conflicts with the list of notes.
+pub fn note_slug_error(slug: &str) -> Option<Diagnostic> {
+    // The pages collide even with different casing on some file systems.
+    slug.eq_ignore_ascii_case(NOTE_LIST).then(|| {
+        Diagnostic::new(
+            TextRange::empty(0),
+            format!("a note cannot be called `{NOTE_LIST}`"),
+        )
+        .with_help(format!(
+            "notes/{NOTE_LIST}.html is the list of notes; rename the file"
+        ))
+    })
+}
+
 /// What a reference points to.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Target {

@@ -16,12 +16,11 @@ use std::path::Path;
 
 use rftex_doc::bib::{self, Entry};
 use rftex_doc::document::{Article, Note};
-use rftex_doc::refs::{section_anchors, Index};
+use rftex_doc::refs::{self, section_anchors, Index};
 use rftex_doc::{Analysis, Diagnostic};
-use rftex_syntax::TextRange;
 
 /// The name of the page that lists the notes, which no note may take.
-pub const NOTE_LIST: &str = "index";
+pub use refs::NOTE_LIST;
 
 /// The documents of a site, all of them correct.
 #[derive(Clone, Debug)]
@@ -209,18 +208,8 @@ pub fn load(input: &Path) -> Result<Site, Failure> {
         &mut failure,
     );
     for loaded in &mut notes {
-        // Ignoring case, since the page of `Index.rftex` would replace the
-        // list on a case-insensitive file system.
-        if slug(Path::new(&loaded.path)).eq_ignore_ascii_case(NOTE_LIST) {
-            loaded.analysis.diagnostics.push(
-                Diagnostic::new(
-                    TextRange::empty(0),
-                    format!("a note cannot be called `{NOTE_LIST}`"),
-                )
-                .with_help(format!(
-                    "notes/{NOTE_LIST}.html is the list of notes; rename the file"
-                )),
-            );
+        if let Some(error) = refs::note_slug_error(&slug(Path::new(&loaded.path))) {
+            loaded.analysis.diagnostics.push(error);
         }
     }
 

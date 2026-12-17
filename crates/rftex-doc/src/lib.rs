@@ -29,6 +29,7 @@ pub use line_index::{LineCol, LineIndex};
 use document::{Article, Note};
 use elaborate::Elaborated;
 use refs::Reference;
+use rftex_syntax::TextRange;
 
 /// What is known about one source file.
 #[derive(Clone, Debug)]
@@ -39,6 +40,8 @@ pub struct Analysis<T> {
     /// The references the document makes, to be checked against the rest of
     /// the site with [`refs::Index::check`].
     pub references: Vec<Reference>,
+    /// Locates the section and subsection anchors in document order.
+    pub anchors: Vec<TextRange>,
     /// The mistakes found, ordered by position.
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -64,6 +67,7 @@ fn analyze<T>(
         return Analysis {
             doc: None,
             references: Vec::new(),
+            anchors: Vec::new(),
             diagnostics: parse.errors.iter().map(Diagnostic::from).collect(),
         };
     }
@@ -71,12 +75,14 @@ fn analyze<T>(
     let Elaborated {
         doc,
         references,
+        anchors,
         mut diagnostics,
     } = elaborate(&nodes);
     diagnostics.sort_by_key(|diagnostic| (diagnostic.range.start, diagnostic.range.end));
     Analysis {
         doc: Some(doc),
         references,
+        anchors,
         diagnostics,
     }
 }
