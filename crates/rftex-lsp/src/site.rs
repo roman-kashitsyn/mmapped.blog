@@ -1,32 +1,62 @@
 //! Tracks the site's reference targets and the editor's unsaved documents.
 
-use std::collections::BTreeMap;
 use std::any::Any;
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::panic::{self, UnwindSafe};
 use std::path::{Path, PathBuf};
 
-use lsp_types::{Location, Position, PublishDiagnosticsParams, Range, Url};
+use lsp_types::{self as lsp, Location, Position, PublishDiagnosticsParams, Range, Url};
 use rftex_doc::bib::{self, Bibliography};
+use rftex_doc::document::{plain_text, Block, Inline};
 use rftex_doc::refs::{self, Reference, Target};
-use rftex_doc::{Analysis, Diagnostic};
-use rftex_syntax::TextRange;
+use rftex_doc::{elaborate, Analysis, Diagnostic};
+use rftex_syntax::registry::Sym;
+use rftex_syntax::{Parse, SyntaxKind, TextRange, Tree};
 
 use crate::source::Source;
 
 #[derive(Default)]
 struct Document {
     references: Vec<Reference>,
-    anchors: Vec<TextRange>,
+    title: String,
+    anchors: Vec<Anchor>,
     errors: Vec<Diagnostic>,
 }
 
-impl<T> From<Analysis<T>> for Document {
-    fn from(analysis: Analysis<T>) -> Self {
+struct Anchor {
+    range: TextRange,
+    title: String,
+}
+
+impl Document {
+    fn new<T>(
+        src: &str,
+        analysis: Analysis<T>,
+        parts: impl FnOnce(&T) -> (&[Inline], &[Block]),
+    ) -> Self {
+        let (title, body) = analysis.doc.as_ref().map(parts).unwrap_or_default();
+        let headings: Vec<_> = refs::section_headings(body).collect();
+        // Match headings by name: pairing them by position would drop
+        // anchors if the two lists ever disagreed.
+        let anchors = analysis
+            .anchors
+            .into_iter()
+            .map(|range| Anchor {
+                range,
+                title: headings
+                    .iter()
+                    .find(|heading| heading.anchor == range.slice(src))
+                    .map(|heading| plain_text(&heading.title))
+                    .unwrap_or_default(),
+            })
+            .collect();
         Self {
+            title: plain_text(title),
             references: analysis.references,
-            anchors: analysis.anchors,
+            anchors,
             errors: analysis.diagnostics,
         }
     }
@@ -35,7 +65,52 @@ impl<T> From<Analysis<T>> for Document {
 struct Buffer {
     version: i32,
     source: Source,
+    tree: Option<Tree>,
     document: Document,
+}
+
+impl Buffer {
+    fn anchor(&self, name: &str) -> Option<&Anchor> {
+        self.document
+            .anchors
+            .iter()
+            .rev()
+            .find(|anchor| anchor.range.slice(&self.source.text) == name)
+    }
+
+    fn symbol(&self, offset: u32) -> Option<(TextRange, String)> {
+        let tree = self.tree.as_ref()?;
+        let token = tree.token_at_offset(offset)?;
+        let text = tree.text(token, &self.source.text);
+        let mut range = tree.range(token);
+        let name = match tree.kind(token) {
+            // A control word token includes the whitespace that follows it.
+            SyntaxKind::ControlWord => {
+                let word = text.trim_end();
+                range.end = range.start + word.len() as u32;
+                if !range.contains(offset) {
+                    return None;
+                }
+                word.strip_prefix('\\')?
+            }
+            SyntaxKind::Atom
+                if matches!(
+                    tree.kind(tree.parent(token)?),
+                    SyntaxKind::Begin | SyntaxKind::End
+                ) =>
+            {
+                text
+            }
+            _ => return None,
+        };
+        let spec = Sym::from_name(name).spec();
+        let value = if spec.doc().is_empty() {
+            spec.replacement?
+        } else {
+            spec.doc()
+        };
+        Some((range, value.to_owned()))
+    }
 }
 
 pub struct Site {
@@ -46,6 +121,8 @@ pub struct Site {
     bibliography: Bibliography,
     keys: BTreeMap<String, Range>,
     index: refs::Index,
+    /// Caches the titles of unopened documents; `None` marks an unreadable file.
+    titles: RefCell<BTreeMap<Url, Option<String>>>,
 }
 
 fn slug(path: &Path) -> &str {
@@ -81,6 +158,26 @@ fn panic_message(payload: &(dyn Any + Send)) -> &str {
         .unwrap_or("the analyzer panicked")
 }
 
+/// Elaborates a parsed document of the site rooted at `root`.
+fn analyze(root: &Path, uri: &Url, text: &str, parse: &Parse) -> Document {
+    let path = uri.to_file_path().unwrap_or_default();
+    let name = slug(&path);
+    if path.parent() == Some(&root.join("notes")) {
+        let analysis = rftex_doc::analyze_parsed(text, parse, |nodes| elaborate::note(name, nodes));
+        let mut doc = Document::new(text, analysis, |doc| (&doc.title, &doc.body));
+        doc.errors.extend(refs::note_slug_error(name));
+        doc
+    } else {
+        let analysis =
+            rftex_doc::analyze_parsed(text, parse, |nodes| elaborate::article(name, nodes));
+        let mut doc = Document::new(text, analysis, |doc| (&doc.title, &doc.body));
+        if path == root.join("index.rftex") {
+            doc.anchors.clear();
+        }
+        doc
+    }
+}
+
 impl Site {
     pub fn new(root: PathBuf) -> Self {
         let library = Url::from_file_path(root.join("library.bib")).unwrap();
@@ -92,25 +189,10 @@ impl Site {
             bibliography: Bibliography::default(),
             keys: BTreeMap::new(),
             index: refs::Index::default(),
+            titles: RefCell::default(),
         };
         site.refresh();
         site
-    }
-
-    fn analyze(&self, uri: &Url, text: &str) -> Document {
-        let path = uri.to_file_path().unwrap_or_default();
-        let name = slug(&path);
-        if path.parent() == Some(&self.root.join("notes")) {
-            let mut doc = Document::from(rftex_doc::analyze_note(name, text));
-            doc.errors.extend(refs::note_slug_error(name));
-            doc
-        } else {
-            let mut doc = Document::from(rftex_doc::analyze_article(name, text));
-            if path == self.root.join("index.rftex") {
-                doc.anchors.clear();
-            }
-            doc
-        }
     }
 
     pub fn update(
@@ -121,19 +203,31 @@ impl Site {
     ) -> Vec<PublishDiagnosticsParams> {
         let library = uri == self.library;
         let opened = !self.buffers.contains_key(&uri);
-        let document = if library {
-            Document::default()
+        let failed = |error| Document {
+            errors: vec![error],
+            ..Document::default()
+        };
+        let (tree, document) = if library {
+            (None, Document::default())
         } else {
-            guard(|| self.analyze(&uri, &text)).unwrap_or_else(|error| Document {
-                errors: vec![error],
-                ..Document::default()
-            })
+            // Guard parsing and elaboration separately, so that syntax-based
+            // hovers keep working when only the elaborator panics.
+            match guard(|| rftex_syntax::parse(&text)) {
+                Ok(parse) => {
+                    let root = &self.root;
+                    let document =
+                        guard(|| analyze(root, &uri, &text, &parse)).unwrap_or_else(failed);
+                    (Some(parse.tree), document)
+                }
+                Err(error) => (None, failed(error)),
+            }
         };
         self.buffers.insert(
             uri.clone(),
             Buffer {
                 version,
                 source: Source::new(text),
+                tree,
                 document,
             },
         );
@@ -151,6 +245,7 @@ impl Site {
     }
 
     pub fn refresh(&mut self) {
+        self.titles.get_mut().clear();
         self.slugs.clear();
         // Like the renderer, prefer notes when two documents share a slug.
         for dir in ["posts", "notes"] {
@@ -194,12 +289,11 @@ impl Site {
         self.keys.clear();
         self.bibliography = Bibliography::default();
         if let Some(src) = source {
-            self.bibliography = guard(|| bib::parse(&src.text)).unwrap_or_else(|error| {
-                Bibliography {
+            self.bibliography =
+                guard(|| bib::parse(&src.text)).unwrap_or_else(|error| Bibliography {
                     diagnostics: vec![error],
                     ..Bibliography::default()
-                }
-            });
+                });
             for (entry, range) in self
                 .bibliography
                 .entries
@@ -229,7 +323,7 @@ impl Site {
                     let anchors: Vec<_> = doc
                         .anchors
                         .iter()
-                        .map(|range| range.slice(&src.text))
+                        .map(|anchor| anchor.range.slice(&src.text))
                         .collect();
                     let mut errors = doc.errors.clone();
                     errors.extend(self.index.check(&doc.references, &anchors));
@@ -240,6 +334,83 @@ impl Site {
                 PublishDiagnosticsParams::new(uri.clone(), diagnostics, Some(buffer.version))
             })
             .collect()
+    }
+
+    pub fn hover(&self, uri: &Url, position: Position) -> Option<lsp::Hover> {
+        let buffer = self.buffers.get(uri)?;
+        let offset = buffer.source.offset(position)?;
+        // Unlike `definition`, exclude the end: a hover position names the
+        // character under the mouse, not a caret between characters.
+        let (range, value) = match buffer
+            .document
+            .references
+            .iter()
+            .find(|r| r.range.contains(offset))
+        {
+            Some(reference) => (reference.range, self.preview(buffer, reference)?),
+            None => buffer.symbol(offset)?,
+        };
+        if value.trim().is_empty() {
+            return None;
+        }
+        Some(lsp::Hover {
+            contents: lsp::HoverContents::Markup(lsp::MarkupContent {
+                kind: lsp::MarkupKind::PlainText,
+                value,
+            }),
+            range: Some(buffer.source.range(range)),
+        })
+    }
+
+    fn preview(&self, buffer: &Buffer, reference: &Reference) -> Option<String> {
+        let name = &reference.name;
+        match reference.target {
+            Target::Bib => {
+                let entry = self
+                    .bibliography
+                    .entries
+                    .iter()
+                    .rev()
+                    .find(|entry| entry.key() == name)?;
+                Some(
+                    [Some(entry.title()), entry.author(), entry.url()]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join("\n"),
+                )
+            }
+            Target::Label => {
+                if let Some(anchor) = buffer.anchor(name) {
+                    return Some(anchor.title.clone());
+                }
+                let uri = self.slugs.get(name)?;
+                if let Some(target) = self.buffers.get(uri) {
+                    return Some(target.document.title.clone());
+                }
+                self.titles
+                    .borrow_mut()
+                    .entry(uri.clone())
+                    .or_insert_with(|| self.read_title(uri))
+                    .clone()
+            }
+        }
+    }
+
+    /// Reads the title of a document that the editor has not opened.
+    fn read_title(&self, uri: &Url) -> Option<String> {
+        // `slugs` holds only URLs built from file paths.
+        let path = uri.to_file_path().expect("slugs hold file URLs");
+        match fs::read_to_string(&path) {
+            Ok(text) => {
+                let parse = rftex_syntax::parse(&text);
+                Some(analyze(&self.root, uri, &text, &parse).title)
+            }
+            Err(err) => {
+                eprintln!("Cannot read {}: {err}", path.display());
+                None
+            }
+        }
     }
 
     pub fn definition(&self, uri: &Url, position: Position) -> Option<Location> {
@@ -255,13 +426,11 @@ impl Site {
         match reference.target {
             Target::Bib => Some(Location::new(self.library.clone(), *self.keys.get(name)?)),
             Target::Label => {
-                if let Some(anchor) = doc
-                    .anchors
-                    .iter()
-                    .rev()
-                    .find(|span| span.slice(&buffer.source.text) == name)
-                {
-                    return Some(Location::new(uri.clone(), buffer.source.range(*anchor)));
+                if let Some(anchor) = buffer.anchor(name) {
+                    return Some(Location::new(
+                        uri.clone(),
+                        buffer.source.range(anchor.range),
+                    ));
                 }
                 Some(Location::new(
                     self.slugs.get(name)?.clone(),

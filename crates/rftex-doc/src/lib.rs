@@ -48,19 +48,24 @@ pub struct Analysis<T> {
 
 /// Parses and elaborates an article.
 pub fn analyze_article(slug: &str, src: &str) -> Analysis<Article> {
-    analyze(src, |nodes| elaborate::article(slug, nodes))
+    analyze_parsed(src, &rftex_syntax::parse(src), |nodes| {
+        elaborate::article(slug, nodes)
+    })
 }
 
 /// Parses and elaborates a note.
 pub fn analyze_note(slug: &str, src: &str) -> Analysis<Note> {
-    analyze(src, |nodes| elaborate::note(slug, nodes))
+    analyze_parsed(src, &rftex_syntax::parse(src), |nodes| {
+        elaborate::note(slug, nodes)
+    })
 }
 
-fn analyze<T>(
+/// Analyzes a document using the caller's parse of `src`.
+pub fn analyze_parsed<T>(
     src: &str,
+    parse: &rftex_syntax::Parse,
     elaborate: impl FnOnce(&[rftex_syntax::ast::Node]) -> Elaborated<T>,
 ) -> Analysis<T> {
-    let parse = rftex_syntax::parse(src);
     // The tree of a source with syntax errors has holes that later passes
     // would report a second time, in more obscure terms.
     if !parse.errors.is_empty() {

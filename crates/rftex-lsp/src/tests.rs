@@ -64,6 +64,14 @@ fn protocol_session() {
         "textDocument/definition",
         json!({"textDocument":document,"position":Position::new(2,14)}),
     );
+    for (id, column) in [(7, 4), (8, 9), (9, 14)] {
+        request(
+            id,
+            "textDocument/hover",
+            json!({"textDocument":document,"position":Position::new(2,column)}),
+        );
+    }
+    request(10, "textDocument/hover", json!({}));
     request(4, "textDocument/definition", json!({}));
     request(5, "unknown", json!({}));
     send("textDocument/didClose", json!({"textDocument": document}));
@@ -83,6 +91,7 @@ fn protocol_session() {
     let caps = &next()["result"]["capabilities"];
     assert_eq!(caps["textDocumentSync"]["change"], 1);
     assert_eq!(caps["definitionProvider"], true);
+    assert_eq!(caps["hoverProvider"], true);
     let open = next();
     assert_eq!(open["version"], 1);
     let errors = open["diagnostics"].as_array().unwrap();
@@ -95,6 +104,22 @@ fn protocol_session() {
         json!(Location::new(uri.clone(), span(1, 9, 13)))
     );
     assert_eq!(next()["result"], json!(null));
+    assert_eq!(
+        next()["result"],
+        json!({
+            "contents":{"kind":"plaintext","value":r"A link to a label: `\ref{label}{text}`."},
+            "range":span(2,3,7)
+        })
+    );
+    assert_eq!(
+        next()["result"],
+        json!({
+            "contents":{"kind":"plaintext","value":"T"},
+            "range":span(2,8,12)
+        })
+    );
+    assert_eq!(next()["result"], json!(null));
+    assert_eq!(next()["error"]["code"], -32602);
     assert_eq!(next()["error"]["code"], -32602);
     assert_eq!(next()["error"]["code"], -32601);
     assert_eq!(next(), json!({"uri":uri,"diagnostics":[]}));
@@ -118,7 +143,14 @@ fn local_anchors_and_open_slugs() {
         site.definition(&uri, Position::new(2, 12)),
         Some(Location::new(uri.clone(), span(1, 26, 29)))
     );
-    let results = site.update(target.clone(), 1, String::new());
+    assert_eq!(hover_text(&site, &uri, 2, 10), "S");
+    assert!(site.hover(&uri, Position::new(2, 24)).is_none());
+    let results = site.update(
+        target.clone(),
+        1,
+        r"\title{Unsaved note}\begin{document}\end{document}".into(),
+    );
+    assert_eq!(hover_text(&site, &uri, 2, 24), "Unsaved note");
     assert!(results
         .iter()
         .find(|p| p.uri == uri)
@@ -168,7 +200,16 @@ fn bibliography_overlays_and_recovery() {
         site.definition(&uri, Position::new(0, 30)),
         Some(Location::new(bib.clone(), span(1, 9, 12)))
     );
-    site.update(bib.clone(), 2, "@misc{key, title={Title}}".into());
+    assert_eq!(hover_text(&site, &uri, 0, 30), "Title");
+    site.update(
+        bib.clone(),
+        2,
+        "@misc{key, title={Revised},author={Alice},url={https://example.org}}".into(),
+    );
+    assert_eq!(
+        hover_text(&site, &uri, 0, 30),
+        "Revised\nAlice\nhttps://example.org"
+    );
     assert_eq!(site.diagnostics(Some(&uri))[0].diagnostics.len(), 1);
     site.close(&bib);
     assert_eq!(site.diagnostics(Some(&uri))[0].diagnostics.len(), 2);
@@ -180,7 +221,7 @@ fn refresh_reads_disk_but_preserves_unsaved_bibliography() {
     fs::create_dir(&path).unwrap();
     fs::create_dir(path.join("posts")).unwrap();
     let post = path.join("posts/target.rftex");
-    fs::write(&post, "").unwrap();
+    fs::write(&post, r"\title{On disk}\begin{document}\end{document}").unwrap();
     let library = path.join("library.bib");
     fs::write(&library, "@misc{disk,title={D}}").unwrap();
     let mut site = Site::new(path.clone());
@@ -190,6 +231,11 @@ fn refresh_reads_disk_but_preserves_unsaved_bibliography() {
     assert!(site.update(uri.clone(), 1, text.into())[0]
         .diagnostics
         .is_empty());
+    assert_eq!(hover_text(&site, &uri, 0, 27), "On disk");
+    fs::write(&post, r"\title{Edited}\begin{document}\end{document}").unwrap();
+    assert_eq!(hover_text(&site, &uri, 0, 27), "On disk");
+    site.refresh();
+    assert_eq!(hover_text(&site, &uri, 0, 27), "Edited");
     site.update(bib.clone(), 1, String::new());
     fs::remove_file(post).unwrap();
     let save = Notification::new(
@@ -264,4 +310,44 @@ fn panics_become_diagnostics() {
     let error = site::guard(|| -> () { panic!("boom") }).unwrap_err();
     assert_eq!(error.message, "internal error: boom");
     assert_eq!(site::guard(|| 1).unwrap(), 1);
+}
+
+fn hover_text(site: &Site, uri: &Url, line: u32, column: u32) -> String {
+    let hover = site.hover(uri, Position::new(line, column)).unwrap();
+    let lsp::HoverContents::Markup(content) = hover.contents else {
+        panic!("expected markup");
+    };
+    content.value
+}
+
+#[test]
+fn hover_uses_syntax_even_in_incomplete_documents() {
+    let mut site = Site::new(root());
+    let uri = file("posts/edit.rftex");
+    let text = r"\begin{document}
+\begin{verbatim}
+\title
+\end{verbatim}
+% \title
+$\frac{1}{2}$
+\pi text
+\unknown
+\keyword{title}
+\b{unfinished";
+    site.update(uri.clone(), 1, text.into());
+    assert_eq!(hover_text(&site, &uri, 0, 7), "The body of the document.");
+    assert_eq!(
+        hover_text(&site, &uri, 3, 6),
+        "Text reproduced exactly as written."
+    );
+    assert!(hover_text(&site, &uri, 5, 2).contains("fraction"));
+    assert_eq!(hover_text(&site, &uri, 6, 0), "π");
+    assert_eq!(
+        site.hover(&uri, Position::new(6, 1)).unwrap().range,
+        Some(span(6, 0, 3))
+    );
+    assert_eq!(hover_text(&site, &uri, 9, 1), "Bold text.");
+    for (line, column) in [(2, 2), (4, 3), (6, 3), (7, 2), (8, 10), (10, 0)] {
+        assert!(site.hover(&uri, Position::new(line, column)).is_none());
+    }
 }

@@ -9,7 +9,7 @@ use std::error::Error;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
 use lsp_types as lsp;
 use lsp_types::notification::{self, Notification as _};
-use lsp_types::request::{GotoDefinition, Request as _, Shutdown};
+use lsp_types::request::{GotoDefinition, HoverRequest, Request as _, Shutdown};
 use serde_json::json;
 
 use site::Site;
@@ -28,7 +28,8 @@ fn serve(connection: Connection) -> Result<(), Box<dyn Error>> {
             "change": lsp::TextDocumentSyncKind::FULL,
             "save": true
         },
-        "definitionProvider": true
+        "definitionProvider": true,
+        "hoverProvider": true
     }))?;
     let params: lsp::InitializeParams = serde_json::from_value(params)?;
     #[allow(deprecated)]
@@ -93,19 +94,26 @@ fn serve(connection: Connection) -> Result<(), Box<dyn Error>> {
 }
 
 fn respond(site: &Site, request: Request) -> Response {
-    if request.method != GotoDefinition::METHOD {
-        return Response::new_err(request.id, ErrorCode::MethodNotFound as i32, request.method);
-    }
-    match serde_json::from_value::<lsp::GotoDefinitionParams>(request.params) {
-        Ok(params) => {
-            let target = params.text_document_position_params;
-            Response::new_ok(
-                request.id,
-                site.definition(&target.text_document.uri, target.position),
-            )
+    let params = request.params;
+    let result = match request.method.as_str() {
+        HoverRequest::METHOD => position(params).map(|(uri, at)| json!(site.hover(&uri, at))),
+        GotoDefinition::METHOD => {
+            position(params).map(|(uri, at)| json!(site.definition(&uri, at)))
         }
+        _ => {
+            return Response::new_err(request.id, ErrorCode::MethodNotFound as i32, request.method)
+        }
+    };
+    match result {
+        Ok(result) => Response::new_ok(request.id, result),
         Err(err) => Response::new_err(request.id, ErrorCode::InvalidParams as i32, err.to_string()),
     }
+}
+
+/// Extracts the document and position that a request points at.
+fn position(params: serde_json::Value) -> serde_json::Result<(lsp::Url, lsp::Position)> {
+    let target: lsp::TextDocumentPositionParams = serde_json::from_value(params)?;
+    Ok((target.text_document.uri, target.position))
 }
 
 fn notify(

@@ -7,12 +7,13 @@
 //! the margin place anchors that a URL can address, and no more than that.
 
 use std::collections::HashSet;
+use std::iter;
 
 use rftex_syntax::TextRange;
 
 use crate::bib::Entry;
 use crate::diagnostic::Diagnostic;
-use crate::document::Block;
+use crate::document::{Block, Heading};
 
 /// Names the page that lists all notes.
 pub const NOTE_LIST: &str = "index";
@@ -53,23 +54,28 @@ pub struct Reference {
 /// The anchors of the sections and subsections of a document: the labels it
 /// can refer to besides the slugs of the site.
 pub fn section_anchors(body: &[Block]) -> Vec<&str> {
-    let mut anchors = Vec::new();
-    for block in body {
-        let Block::Section {
-            heading: Some(heading),
-            body,
-        } = block
-        else {
-            continue;
-        };
-        anchors.push(heading.anchor.as_str());
-        for block in body {
-            if let Block::Subsection { heading, .. } = block {
-                anchors.push(heading.anchor.as_str());
-            }
-        }
-    }
-    anchors
+    section_headings(body)
+        .map(|heading| heading.anchor.as_str())
+        .collect()
+}
+
+/// Lists section and subsection headings in document order.
+pub fn section_headings(body: &[Block]) -> impl Iterator<Item = &Heading> {
+    body.iter()
+        .filter_map(|block| match block {
+            Block::Section {
+                heading: Some(heading),
+                body,
+            } => Some((heading, body)),
+            _ => None,
+        })
+        .flat_map(|(heading, body)| {
+            let subsections = body.iter().filter_map(|block| match block {
+                Block::Subsection { heading, .. } => Some(heading),
+                _ => None,
+            });
+            iter::once(heading).chain(subsections)
+        })
 }
 
 /// The names that the documents of a site can refer to.
