@@ -92,6 +92,10 @@ fn protocol_session() {
     assert_eq!(caps["textDocumentSync"]["change"], 1);
     assert_eq!(caps["definitionProvider"], true);
     assert_eq!(caps["hoverProvider"], true);
+    assert_eq!(
+        caps["completionProvider"]["triggerCharacters"],
+        json!(["\\"])
+    );
     let open = next();
     assert_eq!(open["version"], 1);
     let errors = open["diagnostics"].as_array().unwrap();
@@ -350,4 +354,63 @@ $\frac{1}{2}$
     for (line, column) in [(2, 2), (4, 3), (6, 3), (7, 2), (8, 10), (10, 0)] {
         assert!(site.hover(&uri, Position::new(line, column)).is_none());
     }
+}
+
+#[test]
+fn completion_offers_commands_after_a_backslash() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    site.update(
+        uri.clone(),
+        1,
+        "\\begin{document}\n\\ \\sec x \\\\ 😀\\fr".into(),
+    );
+    let complete = |line, column| site.completion(&uri, Position::new(line, column));
+
+    let items = complete(1, 1).unwrap();
+    assert!(!items.iter().any(|item| item.label == "itemize"));
+    assert!(items.iter().any(|item| item.label == "code"));
+    for name in ["frac", "binom", "left"] {
+        let item = items.iter().find(|item| item.label == name).unwrap();
+        assert_eq!(item.kind, Some(lsp::CompletionItemKind::FUNCTION));
+    }
+    let pi = items.iter().find(|item| item.label == "pi").unwrap();
+    assert_eq!(pi.detail.as_deref(), Some("π"));
+    assert_eq!(pi.kind, Some(lsp::CompletionItemKind::KEYWORD));
+    let section = items.iter().find(|item| item.label == "section").unwrap();
+    assert_eq!(section.kind, Some(lsp::CompletionItemKind::FUNCTION));
+    let Some(lsp::CompletionTextEdit::Edit(edit)) = &section.text_edit else {
+        panic!("expected a text edit");
+    };
+    assert_eq!(edit.range, span(1, 1, 1));
+
+    // The edit replaces the entire name, even after non-ASCII text.
+    let edit_range = |column| match &complete(1, column).unwrap()[0].text_edit {
+        Some(lsp::CompletionTextEdit::Edit(edit)) => edit.range,
+        _ => panic!("expected a text edit"),
+    };
+    assert_eq!(edit_range(5), span(1, 3, 6));
+    assert_eq!(edit_range(17), span(1, 15, 17));
+
+    // Neither plain words nor a line break start a command.
+    assert!(complete(1, 7).is_none());
+    assert!(complete(1, 11).is_none());
+    assert!(complete(0, 0).is_none());
+    assert!(site
+        .completion(&file("posts/missing.rftex"), Position::new(0, 0))
+        .is_none());
+}
+
+#[test]
+fn completion_replaces_the_whole_control_word() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    site.update(uri.clone(), 1, r"\section*{a}{Title}".into());
+    let items = site.completion(&uri, Position::new(0, 4)).unwrap();
+    let section = items.iter().find(|item| item.label == "section").unwrap();
+    let Some(lsp::CompletionTextEdit::Edit(edit)) = &section.text_edit else {
+        panic!("expected a text edit");
+    };
+    assert_eq!(edit.range, span(0, 1, 9));
+    assert_eq!(edit.new_text, "section");
 }

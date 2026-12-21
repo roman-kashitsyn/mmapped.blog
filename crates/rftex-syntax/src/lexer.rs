@@ -98,7 +98,8 @@ fn is_symbolic(c: u8) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, b'*' | b'-' | b'.')
 }
 
-fn is_cmd_name_char(c: u8) -> bool {
+/// Checks whether a byte belongs to a control word name.
+pub fn is_cmd_name_char(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'*'
 }
 

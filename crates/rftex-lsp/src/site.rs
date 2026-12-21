@@ -13,8 +13,8 @@ use rftex_doc::bib::{self, Bibliography};
 use rftex_doc::document::{plain_text, Block, Inline};
 use rftex_doc::refs::{self, Reference, Target};
 use rftex_doc::{elaborate, Analysis, Diagnostic};
-use rftex_syntax::registry::Sym;
-use rftex_syntax::{Parse, SyntaxKind, TextRange, Tree};
+use rftex_syntax::registry::{MathSig, Sym};
+use rftex_syntax::{lexer, Parse, SyntaxKind, TextRange, Tree};
 
 use crate::source::Source;
 
@@ -103,13 +103,17 @@ impl Buffer {
             }
             _ => return None,
         };
-        let spec = Sym::from_name(name).spec();
-        let value = if spec.doc().is_empty() {
-            spec.replacement?
-        } else {
-            spec.doc()
-        };
-        Some((range, value.to_owned()))
+        Some((range, describe(Sym::from_name(name))?.to_owned()))
+    }
+}
+
+/// Returns the documentation of a registered name, or the text it stands for.
+fn describe(sym: Sym) -> Option<&'static str> {
+    let spec = sym.spec();
+    if spec.doc().is_empty() {
+        spec.replacement
+    } else {
+        Some(spec.doc())
     }
 }
 
@@ -411,6 +415,58 @@ impl Site {
                 None
             }
         }
+    }
+
+    /// Lists the registered commands that the name before the cursor may start.
+    pub fn completion(&self, uri: &Url, position: Position) -> Option<Vec<lsp::CompletionItem>> {
+        let buffer = self.buffers.get(uri)?;
+        let offset = buffer.source.offset(position)? as usize;
+        let text = buffer.source.text.as_bytes();
+        let start = offset
+            - text[..offset]
+                .iter()
+                .rev()
+                .take_while(|&&c| lexer::is_cmd_name_char(c))
+                .count();
+        // An even run of backslashes ends in `\\`, which starts no command.
+        let backslashes = text[..start]
+            .iter()
+            .rev()
+            .take_while(|&&c| c == b'\\')
+            .count();
+        if backslashes % 2 == 0 {
+            return None;
+        }
+        let end = offset
+            + text[offset..]
+                .iter()
+                .take_while(|&&c| lexer::is_cmd_name_char(c))
+                .count();
+        let range = buffer
+            .source
+            .range(TextRange::new(start as u32, end as u32));
+        let items = Sym::ALL
+            .iter()
+            .filter(|sym| !sym.spec().environment_only)
+            .map(|&sym| {
+                let spec = sym.spec();
+                lsp::CompletionItem {
+                    label: spec.name.to_owned(),
+                    kind: Some(if spec.args.is_empty() && spec.math == MathSig::Plain {
+                        lsp::CompletionItemKind::KEYWORD
+                    } else {
+                        lsp::CompletionItemKind::FUNCTION
+                    }),
+                    detail: describe(sym).map(str::to_owned),
+                    text_edit: Some(lsp::CompletionTextEdit::Edit(lsp::TextEdit::new(
+                        range,
+                        spec.name.to_owned(),
+                    ))),
+                    ..Default::default()
+                }
+            })
+            .collect();
+        Some(items)
     }
 
     pub fn definition(&self, uri: &Url, position: Position) -> Option<Location> {

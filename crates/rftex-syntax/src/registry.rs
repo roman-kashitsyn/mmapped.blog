@@ -85,6 +85,8 @@ pub struct Spec {
     /// The name as written, without the backslash.
     pub name: &'static str,
     doc: &'static str,
+    /// Indicates whether the name can only appear as an environment.
+    pub environment_only: bool,
     /// Braced arguments the name takes as a command in text.
     pub args: &'static [ArgSpec],
     /// The shape of the optional bracketed argument.
@@ -105,6 +107,7 @@ impl Spec {
 const BASE: Spec = Spec {
     name: "",
     doc: "",
+    environment_only: false,
     args: &[],
     opt: OptSpec::Symbols,
     math: MathSig::Plain,
@@ -116,8 +119,13 @@ const fn cmd(args: &'static [ArgSpec]) -> Spec {
     Spec { args, ..BASE }
 }
 
-/// A command or environment without arguments.
+/// A command without arguments.
 const PLAIN: Spec = BASE;
+
+const ENVIRONMENT: Spec = Spec {
+    environment_only: true,
+    ..BASE
+};
 
 /// A math command with braced arguments.
 const fn math(args: &'static [MathArg]) -> Spec {
@@ -301,27 +309,27 @@ symbols! {
 
     // -------------------------------------------------------- environments
     /// The body of the document.
-    Document = "document" => PLAIN,
+    Document = "document" => ENVIRONMENT,
     /// The abstract of the article.
-    Abstract = "abstract" => PLAIN,
+    Abstract = "abstract" => ENVIRONMENT,
     /// A numbered list.
-    Enumerate = "enumerate" => PLAIN,
+    Enumerate = "enumerate" => ENVIRONMENT,
     /// A bulleted list.
-    Itemize = "itemize" => PLAIN,
+    Itemize = "itemize" => ENVIRONMENT,
     /// A list of checkboxes.
-    Checklist = "checklist" => PLAIN,
+    Checklist = "checklist" => ENVIRONMENT,
     /// A figure.
-    Figure = "figure" => PLAIN,
+    Figure = "figure" => ENVIRONMENT,
     /// A table whose first row is the header.
-    Tabular = "tabular" => PLAIN,
+    Tabular = "tabular" => ENVIRONMENT,
     /// A table without a header row.
-    TabularStar = "tabular*" => PLAIN,
+    TabularStar = "tabular*" => ENVIRONMENT,
     /// A description list made of `\term` entries.
-    Description = "description" => PLAIN,
+    Description = "description" => ENVIRONMENT,
     /// Text reproduced exactly as written.
-    Verbatim = "verbatim" => PLAIN,
+    Verbatim = "verbatim" => ENVIRONMENT,
     /// Display math aligned at `&`.
-    AlignStar = "align*" => PLAIN,
+    AlignStar = "align*" => ENVIRONMENT,
 
     // ------------------------------------------------------- math commands
     /// A fraction: `\frac{numerator}{denominator}`.

@@ -9,7 +9,7 @@ use std::error::Error;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
 use lsp_types as lsp;
 use lsp_types::notification::{self, Notification as _};
-use lsp_types::request::{GotoDefinition, HoverRequest, Request as _, Shutdown};
+use lsp_types::request::{Completion, GotoDefinition, HoverRequest, Request as _, Shutdown};
 use serde_json::json;
 
 use site::Site;
@@ -29,7 +29,8 @@ fn serve(connection: Connection) -> Result<(), Box<dyn Error>> {
             "save": true
         },
         "definitionProvider": true,
-        "hoverProvider": true
+        "hoverProvider": true,
+        "completionProvider": { "triggerCharacters": ["\\"] }
     }))?;
     let params: lsp::InitializeParams = serde_json::from_value(params)?;
     #[allow(deprecated)]
@@ -97,6 +98,7 @@ fn respond(site: &Site, request: Request) -> Response {
     let params = request.params;
     let result = match request.method.as_str() {
         HoverRequest::METHOD => position(params).map(|(uri, at)| json!(site.hover(&uri, at))),
+        Completion::METHOD => position(params).map(|(uri, at)| json!(site.completion(&uri, at))),
         GotoDefinition::METHOD => {
             position(params).map(|(uri, at)| json!(site.definition(&uri, at)))
         }
