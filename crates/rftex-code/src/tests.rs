@@ -218,6 +218,34 @@ fn ocaml() {
 }
 
 #[test]
+fn fsharp() {
+    check(
+        "fsharp",
+        "let rec go (n : int) = n\nlet mutable ok = true",
+        "<kw:let> <kw:rec> <defun:go> (<id:n> : <id:int>) = <id:n>\n\
+         <kw:let> <kw:mutable> <var:ok> = <kw:true>",
+    );
+    check(
+        "fsharp",
+        "let f = fun x -> x\nlet (a, b) = 'x', \"y\" // note",
+        "<kw:let> <defun:f> = <kw:fun> <id:x> -> <id:x>\n\
+         <kw:let> (<var:a>, <var:b>) = <str:'x'>, <str:\"y\"> <comment:// note>",
+    );
+    check(
+        "fsharp",
+        "type Shape =\n    | Circle of float\n    member this.Area() = 1",
+        "<kw:type> <typedef:Shape> =\n    | <id:Circle> <kw:of> <id:float>\n    \
+         <kw:member> <id:this>.<defun:Area>() = 1",
+    );
+    // Wildcards and unused parameters are not strings.
+    check(
+        "fsharp",
+        "let f _x y = match y with _ -> 1",
+        "<kw:let> <defun:f> _x <id:y> = <kw:match> <id:y> <kw:with> _ -> 1",
+    );
+}
+
+#[test]
 fn commented_out_code_stays_a_comment() {
     check(
         "scheme",

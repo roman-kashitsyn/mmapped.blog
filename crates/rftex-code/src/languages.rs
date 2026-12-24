@@ -59,7 +59,7 @@ macro_rules! entry {
     };
 }
 
-static ENTRIES: [Entry; 12] = [
+static ENTRIES: [Entry; 13] = [
     entry!(
         &["bash", "shell", "sh"],
         tree_sitter_bash::LANGUAGE,
@@ -82,6 +82,12 @@ static ENTRIES: [Entry; 12] = [
             tree_sitter_cpp::HIGHLIGHT_QUERY
         ),
         Some(include_str!("../queries/cpp/roles.scm"))
+    ),
+    entry!(
+        &["fsharp"],
+        tree_sitter_fsharp::LANGUAGE_FSHARP,
+        tree_sitter_fsharp::HIGHLIGHTS_QUERY,
+        Some(include_str!("../queries/fsharp/roles.scm"))
     ),
     entry!(
         &["go"],
