@@ -1,5 +1,6 @@
 //! Serves one rftex site over standard input and output.
 
+mod environment;
 mod site;
 mod source;
 
@@ -9,7 +10,9 @@ use std::error::Error;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
 use lsp_types as lsp;
 use lsp_types::notification::{self, Notification as _};
-use lsp_types::request::{Completion, GotoDefinition, HoverRequest, Request as _, Shutdown};
+use lsp_types::request::{
+    CodeActionRequest, Completion, GotoDefinition, HoverRequest, Request as _, Shutdown,
+};
 use serde_json::json;
 
 use site::Site;
@@ -30,7 +33,8 @@ fn serve(connection: Connection) -> Result<(), Box<dyn Error>> {
         },
         "definitionProvider": true,
         "hoverProvider": true,
-        "completionProvider": { "triggerCharacters": ["\\"] }
+        "completionProvider": { "triggerCharacters": ["\\", "{"] },
+        "codeActionProvider": { "codeActionKinds": [lsp::CodeActionKind::QUICKFIX] }
     }))?;
     let params: lsp::InitializeParams = serde_json::from_value(params)?;
     #[allow(deprecated)]
@@ -102,6 +106,20 @@ fn respond(site: &Site, request: Request) -> Response {
         GotoDefinition::METHOD => {
             position(params).map(|(uri, at)| json!(site.definition(&uri, at)))
         }
+        CodeActionRequest::METHOD => serde_json::from_value(params).map(
+            |lsp::CodeActionParams {
+                 text_document,
+                 range,
+                 context,
+                 ..
+             }| {
+                let wanted = context.only.is_none_or(|kinds| {
+                    kinds.contains(&lsp::CodeActionKind::EMPTY)
+                        || kinds.contains(&lsp::CodeActionKind::QUICKFIX)
+                });
+                json!(wanted.then(|| site.quick_fixes(&text_document.uri, range)))
+            },
+        ),
         _ => {
             return Response::new_err(request.id, ErrorCode::MethodNotFound as i32, request.method)
         }

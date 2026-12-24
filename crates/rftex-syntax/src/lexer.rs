@@ -94,7 +94,8 @@ pub struct Token {
     pub len: u32,
 }
 
-fn is_symbolic(c: u8) -> bool {
+/// Checks whether a byte belongs to a label, an environment name or a date.
+pub fn is_symbolic(c: u8) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, b'*' | b'-' | b'.')
 }
 

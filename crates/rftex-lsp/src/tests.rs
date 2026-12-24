@@ -93,8 +93,12 @@ fn protocol_session() {
     assert_eq!(caps["definitionProvider"], true);
     assert_eq!(caps["hoverProvider"], true);
     assert_eq!(
+        caps["codeActionProvider"]["codeActionKinds"],
+        json!(["quickfix"])
+    );
+    assert_eq!(
         caps["completionProvider"]["triggerCharacters"],
-        json!(["\\"])
+        json!(["\\", "{"])
     );
     let open = next();
     assert_eq!(open["version"], 1);
@@ -413,4 +417,154 @@ fn completion_replaces_the_whole_control_word() {
     };
     assert_eq!(edit.range, span(0, 1, 9));
     assert_eq!(edit.new_text, "section");
+}
+
+fn new_text(item: &lsp::CompletionItem) -> (&str, Range) {
+    match &item.text_edit {
+        Some(lsp::CompletionTextEdit::Edit(edit)) => (&edit.new_text, edit.range),
+        _ => panic!("expected a text edit"),
+    }
+}
+
+#[test]
+fn completion_offers_environments_in_begin() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    let text = "\\begin{\n\\begin{ite}\n\\\\begin{x\n\\b{x\n\\begin {tab";
+    site.update(uri.clone(), 1, text.into());
+    let complete = |line, column| site.completion(&uri, Position::new(line, column));
+
+    let items = complete(0, 7).unwrap();
+    let find = |name| items.iter().find(|item| item.label == name);
+    assert_eq!(
+        new_text(find("tabular*").unwrap()),
+        ("tabular*}", span(0, 7, 7))
+    );
+    assert!(find("code").is_some());
+    assert!(find("section").is_none());
+    assert!(find("center").is_none());
+
+    // The edit replaces the whole name and keeps the existing brace.
+    let items = complete(1, 9).unwrap();
+    let item = items.iter().find(|item| item.label == "itemize").unwrap();
+    assert_eq!(new_text(item), ("itemize", span(1, 7, 10)));
+
+    assert!(complete(2, 9).is_none());
+    assert!(complete(3, 4).is_none());
+    assert!(complete(4, 11).is_some());
+}
+
+#[test]
+fn completion_offers_enclosing_environments_in_end() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    for (line, edit) in [
+        ("\\end{", ("itemize}", span(2, 5, 5))),
+        ("\\end{}", ("itemize", span(2, 5, 5))),
+        ("\\end{it", ("itemize}", span(2, 5, 7))),
+        ("\\end{itemize}", ("itemize", span(2, 5, 12))),
+        // This command also closes the list, but completion still offers it.
+        ("\\end{document}", ("itemize", span(2, 5, 13))),
+    ] {
+        let text =
+            format!("\\begin{{document}}\n\\begin{{itemize}}\\item\n{line}\n\\end{{document}}");
+        site.update(uri.clone(), 1, text);
+        let items = site.completion(&uri, Position::new(2, 5)).unwrap();
+        let labels: Vec<_> = items.iter().map(|item| item.label.as_str()).collect();
+        assert_eq!(labels, ["itemize", "document"], "{line}");
+        assert_eq!(new_text(&items[0]), edit, "{line}");
+        assert_eq!(items[0].preselect, Some(true));
+        assert!(items[0].sort_text < items[1].sort_text);
+    }
+}
+
+#[test]
+fn completion_closes_the_open_environment() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    let mut complete = |line: &str, column| {
+        let text =
+            format!("\\begin{{document}}\n\\begin{{itemize}}\\item\n{line}\n\\end{{document}}");
+        site.update(uri.clone(), 1, text);
+        site.completion(&uri, Position::new(2, column)).unwrap()
+    };
+    for (line, column) in [("\\", 1), ("\\e", 2), ("\\end", 4)] {
+        let items = complete(line, column);
+        let item = items
+            .iter()
+            .find(|item| item.label == "end{itemize}")
+            .unwrap();
+        assert_eq!(new_text(item), ("end{itemize}", span(2, 1, column)));
+        assert_eq!(item.preselect, Some(true));
+        assert!(items
+            .iter()
+            .all(|other| item.sort_text.as_ref().unwrap() <= &other.label));
+    }
+    for line in ["\\en{itemize}", "\\en {itemize}", "\\end{itemize} \\e"] {
+        let items = complete(line, line.len().min(3) as u32);
+        assert!(!items.iter().any(|item| item.label.starts_with("end{")));
+    }
+}
+
+#[test]
+fn environment_names_ignore_comments() {
+    let mut site = Site::new(root());
+    let uri = file("posts/complete.rftex");
+    let text = "\\begin{itemize}\n% \\begin{\n% \\end{";
+    site.update(uri.clone(), 1, text.into());
+    for (line, column) in [(1, 9), (2, 7)] {
+        assert!(site.completion(&uri, Position::new(line, column)).is_none());
+    }
+}
+
+#[test]
+fn quick_fixes_close_environments() {
+    let mut site = Site::new(root());
+    let uri = file("posts/fix.rftex");
+    let text = "\\begin{document}\n\\begin{itemize}\n\\item a\n\\end{document}\n\ntext";
+    site.update(uri.clone(), 1, text.into());
+
+    let expected = lsp::TextEdit::new(span(2, 7, 7), "\n\\end{itemize}".into());
+    for at in [span(1, 0, 0), span(2, 7, 7), span(0, 0, 3)] {
+        let actions = site.quick_fixes(&uri, at);
+        // `at` may also touch only the closed document.
+        if at.start.line == 0 {
+            assert!(actions.is_empty());
+            continue;
+        }
+        let [action] = &actions[..] else {
+            panic!("expected one action");
+        };
+        assert_eq!(action.title, "Close `itemize`");
+        assert_eq!(action.is_preferred, Some(true));
+        let diagnostics = action.diagnostics.as_ref().unwrap();
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(diagnostics[0].range, span(1, 0, 6));
+        let changes = action.edit.as_ref().unwrap().changes.as_ref().unwrap();
+        assert_eq!(changes[&uri], std::slice::from_ref(&expected));
+    }
+    assert!(site.quick_fixes(&uri, span(5, 0, 4)).is_empty());
+    assert!(site
+        .quick_fixes(&file("posts/missing.rftex"), span(0, 0, 0))
+        .is_empty());
+}
+
+#[test]
+fn code_action_requests_respect_the_kind_filter() {
+    let mut site = Site::new(root());
+    let uri = file("posts/fix.rftex");
+    site.update(uri.clone(), 1, "\\begin{document}".into());
+    let request = |context| {
+        let params = json!({"textDocument":{"uri":uri},"range":span(0,0,0),"context":context});
+        let request = Request::new(1.into(), CodeActionRequest::METHOD.into(), params);
+        json!(respond(&site, request))["result"].clone()
+    };
+    for context in [
+        json!({"diagnostics":[]}),
+        json!({"diagnostics":[],"only":["quickfix"]}),
+    ] {
+        assert_eq!(request(context)[0]["title"], "Close `document`");
+    }
+    let refactor = request(json!({"diagnostics":[],"only":["refactor"]}));
+    assert_eq!(refactor, json!(null));
 }

@@ -2,7 +2,7 @@
 
 use std::any::Any;
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io;
 use std::panic::{self, UnwindSafe};
@@ -16,6 +16,7 @@ use rftex_doc::{elaborate, Analysis, Diagnostic};
 use rftex_syntax::registry::{MathSig, Sym};
 use rftex_syntax::{lexer, Parse, SyntaxKind, TextRange, Tree};
 
+use crate::environment;
 use crate::source::Source;
 
 #[derive(Default)]
@@ -105,6 +106,180 @@ impl Buffer {
         };
         Some((range, describe(Sym::from_name(name))?.to_owned()))
     }
+
+    /// Lists the registered commands that the name before `offset` may start.
+    fn complete_command(&self, offset: usize) -> Option<Vec<lsp::CompletionItem>> {
+        let text = self.source.text.as_bytes();
+        let start = word_start(text, offset, lexer::is_cmd_name_char);
+        if !ends_with_backslash(&text[..start]) {
+            return None;
+        }
+        let end = word_end(text, offset, lexer::is_cmd_name_char);
+        let range = self.source.range(TextRange::new(start as u32, end as u32));
+        let mut items: Vec<_> = Sym::ALL
+            .iter()
+            .filter(|sym| !sym.spec().environment_only)
+            .map(|&sym| {
+                let spec = sym.spec();
+                lsp::CompletionItem {
+                    label: spec.name.to_owned(),
+                    kind: Some(if spec.args.is_empty() && spec.math == MathSig::Plain {
+                        lsp::CompletionItemKind::KEYWORD
+                    } else {
+                        lsp::CompletionItemKind::FUNCTION
+                    }),
+                    detail: describe(sym).map(str::to_owned),
+                    text_edit: Some(lsp::CompletionTextEdit::Edit(lsp::TextEdit::new(
+                        range,
+                        spec.name.to_owned(),
+                    ))),
+                    ..Default::default()
+                }
+            })
+            .collect();
+        // Before an existing argument, only the command name is missing.
+        if !matches!(&text[end..], [b'{', ..] | [b' ', b'{', ..]) {
+            items.extend(self.closing_command(start as u32 - 1, range));
+        }
+        Some(items)
+    }
+
+    /// Suggests the `\end` command that the unclosed environment around `backslash` needs.
+    fn closing_command(&self, backslash: u32, range: Range) -> Option<lsp::CompletionItem> {
+        let name = environment::missing_end(self.tree.as_ref()?, &self.source.text, backslash)?;
+        let command = format!("end{{{name}}}");
+        Some(lsp::CompletionItem {
+            label: command.clone(),
+            kind: Some(lsp::CompletionItemKind::KEYWORD),
+            detail: Some(format!("Closes the open `{name}` environment.")),
+            // Digits sort before the command names.
+            sort_text: Some("0".into()),
+            preselect: Some(true),
+            text_edit: Some(lsp::CompletionTextEdit::Edit(lsp::TextEdit::new(
+                range, command,
+            ))),
+            ..Default::default()
+        })
+    }
+
+    /// Lists the environments that fit the `\begin{` or `\end{` before `offset`.
+    fn complete_environment(&self, offset: usize) -> Option<Vec<lsp::CompletionItem>> {
+        let text = self.source.text.as_bytes();
+        let start = word_start(text, offset, lexer::is_symbolic);
+        let before = text[..start].strip_suffix(b"{")?;
+        let before = before.strip_suffix(b" ").unwrap_or(before);
+        let (before, closing) = match before.strip_suffix(b"end") {
+            Some(before) => (before, true),
+            None => (before.strip_suffix(b"begin")?, false),
+        };
+        if !ends_with_backslash(before) {
+            return None;
+        }
+        let backslash = before.len() as u32 - 1;
+        if let Some(tree) = &self.tree {
+            if tree
+                .token_at_offset(backslash)
+                .is_some_and(|token| tree.kind(token) == SyntaxKind::Comment)
+            {
+                return None;
+            }
+        }
+        let names: Vec<&str> = if closing {
+            let mut names = Vec::new();
+            for env in environment::enclosing(self.tree.as_ref()?, &self.source.text, backslash) {
+                if !names.contains(&env.name) {
+                    names.push(env.name);
+                }
+            }
+            names
+        } else {
+            Sym::ALL
+                .iter()
+                .map(|sym| sym.spec())
+                .filter(|spec| spec.environment)
+                .map(|spec| spec.name)
+                .collect()
+        };
+
+        let end = word_end(text, offset, lexer::is_symbolic);
+        let range = self.source.range(TextRange::new(start as u32, end as u32));
+        let brace = if text.get(end) == Some(&b'}') {
+            ""
+        } else {
+            "}"
+        };
+        let items = names
+            .into_iter()
+            .enumerate()
+            .map(|(index, name)| lsp::CompletionItem {
+                label: name.to_owned(),
+                kind: Some(lsp::CompletionItemKind::STRUCT),
+                detail: describe(Sym::from_name(name)).map(str::to_owned),
+                // Only the enclosing environments have a meaningful order.
+                sort_text: closing.then(|| format!("{index:04}")),
+                preselect: (closing && index == 0).then_some(true),
+                text_edit: Some(lsp::CompletionTextEdit::Edit(lsp::TextEdit::new(
+                    range,
+                    format!("{name}{brace}"),
+                ))),
+                ..Default::default()
+            })
+            .collect();
+        Some(items)
+    }
+
+    fn close_environments(&self, uri: &Url, range: Range) -> Option<Vec<lsp::CodeAction>> {
+        let tree = self.tree.as_ref()?;
+        let text = &self.source.text;
+        let start = self.source.offset(range.start)?;
+        let end = self.source.offset(range.end)?;
+        let mut actions: Vec<_> = environment::all(tree, text)
+            .filter(|env| !env.closed && env.range.start <= end && start <= env.range.end)
+            .filter_map(|env| {
+                let (offset, new_text) = environment::closing_edit(tree, text, &env)?;
+                let edit =
+                    lsp::TextEdit::new(self.source.range(TextRange::empty(offset)), new_text);
+                let diagnostics = self
+                    .document
+                    .errors
+                    .iter()
+                    .filter(|error| error.range == env.begin)
+                    .map(|error| self.source.diagnostic(uri, error))
+                    .collect();
+                Some(lsp::CodeAction {
+                    title: format!("Close `{}`", env.name),
+                    kind: Some(lsp::CodeActionKind::QUICKFIX),
+                    diagnostics: Some(diagnostics),
+                    edit: Some(lsp::WorkspaceEdit::new(HashMap::from([(
+                        uri.clone(),
+                        vec![edit],
+                    )]))),
+                    ..Default::default()
+                })
+            })
+            .collect();
+        // The tree lists outer environments first.
+        actions.reverse();
+        if let Some(action) = actions.first_mut() {
+            action.is_preferred = Some(true);
+        }
+        Some(actions)
+    }
+}
+
+fn word_start(text: &[u8], offset: usize, is_word: fn(u8) -> bool) -> usize {
+    let word = text[..offset].iter().rev().take_while(|&&c| is_word(c));
+    offset - word.count()
+}
+
+fn word_end(text: &[u8], offset: usize, is_word: fn(u8) -> bool) -> usize {
+    offset + text[offset..].iter().take_while(|&&c| is_word(c)).count()
+}
+
+/// Checks whether `text` ends with a backslash that starts a command.
+fn ends_with_backslash(text: &[u8]) -> bool {
+    // An even run of backslashes ends in `\\`, which starts no command.
+    text.iter().rev().take_while(|&&c| c == b'\\').count() % 2 == 1
 }
 
 /// Returns the documentation of a registered name, or the text it stands for.
@@ -417,56 +592,21 @@ impl Site {
         }
     }
 
-    /// Lists the registered commands that the name before the cursor may start.
+    /// Lists the names that may complete the text before the cursor.
     pub fn completion(&self, uri: &Url, position: Position) -> Option<Vec<lsp::CompletionItem>> {
         let buffer = self.buffers.get(uri)?;
         let offset = buffer.source.offset(position)? as usize;
-        let text = buffer.source.text.as_bytes();
-        let start = offset
-            - text[..offset]
-                .iter()
-                .rev()
-                .take_while(|&&c| lexer::is_cmd_name_char(c))
-                .count();
-        // An even run of backslashes ends in `\\`, which starts no command.
-        let backslashes = text[..start]
-            .iter()
-            .rev()
-            .take_while(|&&c| c == b'\\')
-            .count();
-        if backslashes % 2 == 0 {
-            return None;
-        }
-        let end = offset
-            + text[offset..]
-                .iter()
-                .take_while(|&&c| lexer::is_cmd_name_char(c))
-                .count();
-        let range = buffer
-            .source
-            .range(TextRange::new(start as u32, end as u32));
-        let items = Sym::ALL
-            .iter()
-            .filter(|sym| !sym.spec().environment_only)
-            .map(|&sym| {
-                let spec = sym.spec();
-                lsp::CompletionItem {
-                    label: spec.name.to_owned(),
-                    kind: Some(if spec.args.is_empty() && spec.math == MathSig::Plain {
-                        lsp::CompletionItemKind::KEYWORD
-                    } else {
-                        lsp::CompletionItemKind::FUNCTION
-                    }),
-                    detail: describe(sym).map(str::to_owned),
-                    text_edit: Some(lsp::CompletionTextEdit::Edit(lsp::TextEdit::new(
-                        range,
-                        spec.name.to_owned(),
-                    ))),
-                    ..Default::default()
-                }
-            })
-            .collect();
-        Some(items)
+        buffer
+            .complete_environment(offset)
+            .or_else(|| buffer.complete_command(offset))
+    }
+
+    /// Offers to close the unclosed environments that touch `range`, innermost first.
+    pub fn quick_fixes(&self, uri: &Url, range: Range) -> Vec<lsp::CodeAction> {
+        self.buffers
+            .get(uri)
+            .and_then(|buffer| buffer.close_environments(uri, range))
+            .unwrap_or_default()
     }
 
     pub fn definition(&self, uri: &Url, position: Position) -> Option<Location> {

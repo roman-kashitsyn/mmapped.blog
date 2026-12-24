@@ -87,6 +87,8 @@ pub struct Spec {
     doc: &'static str,
     /// Indicates whether the name can only appear as an environment.
     pub environment_only: bool,
+    /// Indicates whether `\begin` accepts the name.
+    pub environment: bool,
     /// Braced arguments the name takes as a command in text.
     pub args: &'static [ArgSpec],
     /// The shape of the optional bracketed argument.
@@ -108,6 +110,7 @@ const BASE: Spec = Spec {
     name: "",
     doc: "",
     environment_only: false,
+    environment: false,
     args: &[],
     opt: OptSpec::Symbols,
     math: MathSig::Plain,
@@ -124,6 +127,7 @@ const PLAIN: Spec = BASE;
 
 const ENVIRONMENT: Spec = Spec {
     environment_only: true,
+    environment: true,
     ..BASE
 };
 
@@ -257,7 +261,7 @@ symbols! {
     /// A circled number.
     Circled = "circled" => cmd(&[NUMBER]),
     /// Inline code as a command; a code listing as an environment.
-    Code = "code" => cmd(&[INLINE]),
+    Code = "code" => Spec { environment: true, ..cmd(&[INLINE]) },
     /// Centered content.
     Center = "center" => cmd(&[BLOCK]),
     /// Starts an item of a list.
